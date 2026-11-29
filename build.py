@@ -788,9 +788,9 @@ ICONOS = {
 def datos_sitio(migas=None):
     """Datos estructurados que lee Google: el sitio, la organización y la ruta de la página (migas de pan)."""
     base = sitio_url()
-    grafo = [{"@type": "Organization", "@id": base + "#org", "name": "Ramacontable", "url": base,
+    grafo = [{"@type": "Organization", "@id": base + "#org", "name": "Ramacontable", "alternateName": ["Rama Contable", "ramacontable.com.ar"], "url": base,
               "logo": {"@type": "ImageObject", "url": base + "icono-512.png"}, "email": MAIL, "sameAs": list(REDES.values())},
-             {"@type": "WebSite", "@id": base + "#web", "name": "Ramacontable", "url": base, "inLanguage": "es-AR",
+             {"@type": "WebSite", "@id": base + "#web", "name": "Ramacontable", "alternateName": ["Rama Contable", "ramacontable.com.ar"], "url": base, "inLanguage": "es-AR",
               "publisher": {"@id": base + "#org"}}]
     if migas:
         grafo.append({"@type": "BreadcrumbList", "itemListElement": [
@@ -933,7 +933,7 @@ def pagina(titulo, cuerpo, actual="", descripcion="", ruta="", extra_head="", mi
 <p class="secs">{" · ".join(f'<a href="{k}.html">{v}</a>' for k, v in SECCIONES.items())} · <a href="guias.html">Guías</a>{f' · <a href="{RUTA_FACIL}.html">{SECCION_FACIL}</a>' if EXPLICADO else ""} · <a href="calculadoras.html">Calculadoras</a> · <a href="datos-al-dia.html">Datos del día</a></p>
 <div class="redes">{redes}</div>
 <p><a href="mailto:{MAIL}">{MAIL}</a></p>
-<p class="legal">Información de carácter general. Se recomienda verificar siempre en las fuentes oficiales. Cada profesional es responsable de su aplicación. · <a href="como-trabajamos.html">Quiénes somos</a> · <a href="terminos.html">Términos y privacidad</a> · © {anio} Ramacontable</p>
+<p class="legal">Información de carácter general. Se recomienda verificar siempre en las fuentes oficiales. Cada profesional es responsable de su aplicación. · <a href="como-trabajamos.html">Quiénes somos</a> · <a href="terminos.html">Términos y privacidad</a> · © {anio} Ramacontable (Rama Contable)</p>
 </div></footer>
 <div id="modal" class="modal" hidden></div>
 <script>(function(){{var chico=function(){{return window.matchMedia('(max-width:760px)').matches||window.matchMedia('(hover:none)').matches}};
@@ -3337,14 +3337,14 @@ def portada_inicio(notas, guias, convenios):
                     f'<p class="mas"><a href="sueldos.html">Sueldos</a> · <a href="impuestos.html">Impuestos</a> · <a href="profesion.html">Profesión</a></p></details>' if mas else "")
                  + "</section>")
 
-    cuerpo = (f'<div class="grilla"><section><h1 class="oculto">Ramacontable, la comunidad contable: novedades impositivas y laborales, guías y calculadoras</h1>'
+    cuerpo = (f'<div class="grilla"><section><h1 class="oculto">Ramacontable (Rama Contable), la comunidad contable: novedades impositivas y laborales, guías y calculadoras</h1>'
               f'{frescura}{bloque_ultimo}<div class="ini-dos">{venc}{cambio}</div>{recursos}{por_sec}{todas}</section>'
               f'{_lateral(notas, "") if venc else lateral(notas)}</div>')
     ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Ramacontable",
         "url": sitio_url(), "dateModified": ahora_ar.strftime("%Y-%m-%dT%H:%M:00-03:00"), "inLanguage": "es-AR",
         "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{sitio_url()}nota-{n['slug']}.html"}
                                                                  for i, n in enumerate(arriba)]}}, ensure_ascii=False) + "</script>"
-    return pagina("Ramacontable | Comunidad contable", cuerpo, "", "Novedades contables, impositivas y laborales explicadas claro, escalas salariales, guías, calculadoras y vencimientos.", "", ld)
+    return pagina("Ramacontable (Rama Contable) | Comunidad contable", cuerpo, "", "Novedades contables, impositivas y laborales explicadas claro, escalas salariales, guías, calculadoras y vencimientos.", "", ld)
 
 
 def franja_empeza():
