@@ -1093,7 +1093,7 @@ def sitemaps(notas, convenios=()):
     # lastmod solo donde la página cambia de verdad todos los días (datos, dólar, índices, portadas);
     # las calculadoras y páginas fijas van sin fecha, para que Google no aprenda a ignorar nuestras fechas
     diarias = list(SECCIONES) + ["datos-al-dia", "dolar-hoy", "herramientas"] + [t["slug"] for t in TEMAS_RESP] + [b[0] for b in BCRA_RESP] + \
-        [x[0] for x in DOLARES] + [o[0] for o in OBLIGACIONES] + urls_mes() + QUE_CAMBIA_URLS + venc_mes_urls()
+        [x[0] for x in DOLARES] + [o[0] for o in OBLIGACIONES] + urls_mes() + QUE_CAMBIA_URLS + venc_mes_urls() + cron_mes_urls()
     fijas = ["aguinaldo", "convenios", "guias", "calculadoras", "feriados", "sueldo-comercio", "sueldo-casas-particulares", "actualizacion", "dias-habiles",
              "plazo-fijo", "prestamos", "vacaciones", "liquidacion-final", "horas-extras", "iva", "conversor-dolar", "monotributo-categoria", "intereses-arca",
              "actualizacion-alquiler", "embargo-sueldo", "cuando-cambia-cada-dato", "glosario", "comparador-escalas", "agenda-vencimientos",
@@ -1499,6 +1499,73 @@ def pagina_aguinaldo_jubilados(notas):
             + "Cómo se calcula (50% del haber), el bono aparte y cuándo se paga.")
     return ruta, pagina(titulo, cuerpo, "datos-al-dia", desc[:160], ruta + ".html", ld,
                         [("Datos del día", "datos-al-dia.html"), (f"Aguinaldo jubilados {mes_txt} {y}", ruta + ".html")])
+
+
+def cron_mes_urls():
+    return [f"cronograma-de-pagos-{MESES[int(m[5:]) - 1]}-{m[:4]}" for m in _meses_paginas()[-2:]]
+
+
+def _notas_cronograma(mes, notas):
+    """Notas de la fábrica sobre cronogramas o fechas de cobro de ese mes (ANSES, provincia, IPS, municipios)."""
+    y, m = mes[:4], int(mes[5:])
+    nm = MESES[m - 1]
+    claves = ("cronograma", "calendario de pago", "fechas de cobro", "fechas de pago", "cuando cobran", "cuándo cobran")
+    out = []
+    for n in notas:
+        txt = (n.get("titulo", "") + " " + n.get("slug", "").replace("-", " ") + " " + (n.get("encorto") or "")[:200]).lower()
+        if any(c in txt for c in claves) and nm in txt and y in txt:
+            out.append(n)
+    return out
+
+
+def pagina_cronograma_mes(mes, notas):
+    """«Cronograma de pagos {mes} {año}»: ANSES (jubilados, pensiones, AUH) y provincia de Buenos Aires, armado con las notas
+    de la fábrica que tienen fuente oficial, más los montos del mes. Se indexa cuando hay al menos una nota del cronograma."""
+    y, m = int(mes[:4]), int(mes[5:])
+    mes_txt = MESES[m - 1]
+    ruta = f"cronograma-de-pagos-{mes_txt}-{y}"
+    lista = _notas_cronograma(mes, notas)
+    es_anses = lambda n: any(k in (n.get("titulo", "") + " " + n.get("slug", "")).lower() for k in ("anses", "jubil", "auh", "pension", "pensión", "asignacion", "asignación", "suaf", "puam"))
+    anses, prov = [n for n in lista if es_anses(n)], [n for n in lista if not es_anses(n)]
+    if not lista:
+        PAGINAS_FINAS.add(ruta)
+
+    def bloque_nota(n):
+        tabla = next((b for b in n.get("cuerpo") or [] if isinstance(b, dict) and "tabla" in b and not tabla_dudosa(b)), None)
+        return (f'<h3><a href="nota-{n["slug"]}.html">{e(n["titulo"])}</a></h3><p>{e(n.get("encorto") or "")}</p>'
+                + (bloque(tabla) if tabla else "") + f'<p class="nota-chica">Fuente: {e(n.get("fuente") or "ver la nota")} · <a href="nota-{n["slug"]}.html">nota completa →</a></p>')
+
+    t = next((x for x in TEMAS_RESP if x["slug"] == "jubilacion-minima-y-bono"), None)
+    v_jub, _, est_jub = valor_de_mes(t, mes) if t else (None, "", "pendiente")
+    ta = next((x for x in TEMAS_RESP if x["slug"] == "asignaciones-familiares-auh"), None)
+    v_auh, _, est_auh = valor_de_mes(ta, mes) if ta else (None, "", "pendiente")
+    montos = "".join(f"<li><b>{e(nom)}:</b> {e(re.sub('^' + re.escape(nom) + r'\s*', '', str(v)))}{' (cálculo anticipado)' if est == 'anticipado' and 'anticipado' not in str(v) else ''} · <a href='{u}.html'>ver</a></li>"
+                     for nom, v, est, u in [("Jubilación mínima", v_jub, est_jub, f"aumento-jubilados-{mes_txt}-{y}"),
+                                            ("PUAM", _puam(v_jub) if v_jub else None, est_jub, f"puam-{mes_txt}-{y}"),
+                                            ("AUH", v_auh, est_auh, f"auh-{mes_txt}-{y}")] if v)
+    if m in (6, 12):
+        montos += f"<li><b>Aguinaldo de jubilados:</b> <a href='aguinaldo-jubilados-{mes_txt}-{y}.html'>cuánto se cobra en {mes_txt}</a></li>"
+    sec_anses = (f"<h2>ANSES: jubilados, pensiones y AUH</h2>" + "".join(bloque_nota(n) for n in anses[:3])) if anses else (
+        f'<h2>ANSES: jubilados, pensiones y AUH</h2><div class="vacio-caja"><b>Cronograma de {mes_txt} en verificación</b>'
+        'ANSES suele publicarlo hacia fin del mes anterior. Aparece acá apenas lo confirmemos con la fuente oficial.</div>')
+    sec_prov = ("<h2>Otros cronogramas del mes</h2><ul class='historial'>" + "".join(f'<li><a href="nota-{n["slug"]}.html">{e(n["titulo"])}</a></li>' for n in prov[:4]) + "</ul>") if prov else ""
+    qs = [{"p": f"¿Cuándo cobran los jubilados en {mes_txt} {y}?",
+           "r": (f"Según el cronograma de ANSES por terminación de DNI: el detalle está en «{anses[0]['titulo']}»." if anses
+                 else f"ANSES publica el cronograma de {mes_txt} hacia fin del mes anterior; se paga por terminación de DNI.")},
+          {"p": f"¿Cuánto cobra la jubilación mínima en {mes_txt} {y}?", "r": (f"{v_jub}." if v_jub else "Se conoce después del dato de inflación del INDEC.")}]
+    cuerpo = f"""<div class="grilla"><article class="nota"><div class="nota-contenido"><p class="miga"><a href="datos-al-dia.html">Datos del día</a></p>
+<h1>Cronograma de pagos ANSES {mes_txt} {y}: jubilados, pensiones y AUH</h1>
+<p class="firma">Redacción Ramacontable · Actualizado {fecha_larga(datetime.date.today().isoformat())}</p>
+<div class="encorto"><b>En este mes</b><ul>{montos or "<li>Los montos del mes se publican cuando salen las resoluciones.</li>"}</ul></div>
+{sec_anses}{sec_prov}
+{preguntas_html({"preguntas": qs})}
+<p class="aviso">Información de carácter general. Las fechas salen de los cronogramas oficiales; verificá siempre en ANSES o en el organismo que paga.</p>
+</div></article>{lateral(notas)}</div>"""
+    ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q["p"], "acceptedAnswer": {"@type": "Answer", "text": q["r"]}} for q in qs]}, ensure_ascii=False) + "</script>"
+    titulo = f"Cronograma ANSES {mes_txt} {y}: jubilados, pensiones y AUH"
+    desc = f"Cronograma de pagos de ANSES de {mes_txt} {y}: fechas de cobro de jubilados, pensiones y AUH por terminación de DNI, con los montos del mes."
+    return ruta, pagina(titulo, cuerpo, "datos-al-dia", desc[:160], ruta + ".html", ld, [("Datos del día", "datos-al-dia.html"), (f"Cronograma {mes_txt} {y}", ruta + ".html")])
 
 
 def venc_mes_urls():
@@ -2908,6 +2975,10 @@ def pagina_nota(n, notas, aportes=None):
                   '<a href="tope-aportes-base-maxima.html">tope de aportes vigente</a> · <a href="retencion-ganancias.html">retención de Ganancias</a>'
                   + ('' if n.get("slug") == "guia-sac-aguinaldo" or not GUIA_SAC[0] else ' · <a href="nota-guia-sac-aguinaldo.html">guía completa del aguinaldo</a>') + '</div>'
                   if "aguinaldo" in (n.get("titulo", "") + " " + n.get("slug", "")).lower() else "") + caja_guia(n, notas) + caja_escala(n) + caja_facil(n)
+    cron = next((u for u in cron_mes_urls() if "cronograma" in n.get("slug", "") and u.replace("cronograma-de-pagos-", "") in n.get("slug", "")), None)
+    if cron:
+        extra_calc = (f'<p class="dato-vigente">📅 <a href="{cron}.html">Cronograma de pagos completo de {cron.split("-")[-2]} {cron[-4:]}: '
+                      'ANSES, jubilados y AUH</a></p>') + extra_calc
     cuerpo = extra_calc + enlazar("".join(
         (f'<p class="dato-vigente">La tabla completa y actualizada está en <a href="{t_dato["slug"]}.html">{e(t_dato["titulo"])}</a>.</p>' if t_dato
          else "") if tabla_dudosa(b) else bloque(b) for b in n["cuerpo"]), f"nota-{n['slug']}.html")
@@ -3306,7 +3377,7 @@ def portada_inicio(notas, guias, convenios):
 <div class="ini-rec"><b>📊 Escalas</b><div class="chips">{chips([(f"escala-{c['slug']}.html", c["nombre"]) for c in conv[:6]] + [("convenios.html", f"Todas ({len(convenios)}) →")])}</div></div>
 <div class="ini-rec"><b>📚 Guías</b><div class="chips">{chips([(f"nota-{s_}.html", t_) for s_, t_ in top_guias] + ([(RUTA_FACIL + ".html", "🙋 " + SECCION_FACIL)] if EXPLICADO else []) + [("guias.html", "Todas →")])}</div></div>
 <div class="ini-rec"><b>🧮 Calculadoras</b><div class="chips">{chips([("aguinaldo.html", "Aguinaldo"), ("liquidacion-final.html", "Liquidación final"), ("vacaciones.html", "Vacaciones"), ("intereses-arca.html", "Intereses de ARCA"), ("monotributo-categoria.html", "Categoría de Monotributo"), ("calculadoras.html", "Todas →")])}</div></div>
-<div class="ini-rec"><b>📅 Calendario</b><div class="chips">{chips([("feriados.html", "Feriados " + str(hoy.year))] + [(u + ".html", "Feriados " + u[-4:]) for u in FERIADOS_URLS if u[-4:] != str(hoy.year)] + [("herramientas.html", "Vencimientos"), ("cuando-cambia-cada-dato.html", "Cuándo cambia cada dato")])}</div></div>
+<div class="ini-rec"><b>📅 Calendario</b><div class="chips">{chips([("feriados.html", "Feriados " + str(hoy.year))] + [(u + ".html", "Feriados " + u[-4:]) for u in FERIADOS_URLS if u[-4:] != str(hoy.year)] + [("herramientas.html", "Vencimientos"), (cron_mes_urls()[1 if hoy.day >= 20 else 0] + ".html", "Cronograma de pagos"), ("cuando-cambia-cada-dato.html", "Cuándo cambia cada dato")])}</div></div>
 <div class="ini-rec"><b>📍 Provincias</b><div class="chips">{chips([(j["ruta"] + ".html", j["titulo_corto"]) for j in JURIS][:6] + [("provincias-y-municipios.html", "Todas →")])}</div></div>
 </section>"""
 
@@ -3613,6 +3684,8 @@ def main():
     escribir(r_ + ".html", h_)
     for m_ in _meses_paginas()[-2:]:  # el mes actual y el que viene
         r_, h_ = pagina_vencimientos_mes(m_, notas)
+        escribir(r_ + ".html", h_)
+        r_, h_ = pagina_cronograma_mes(m_, notas)
         escribir(r_ + ".html", h_)
     h_facpce = pagina_indices_facpce(notas)
     if h_facpce:
