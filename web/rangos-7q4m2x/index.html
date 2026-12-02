@@ -88,7 +88,7 @@ code{background:#2a2f3a;padding:1px 6px;border-radius:4px;font-size:13px}
 .seat .st{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin-top:4px}.seat .st input{padding:2px;font-size:11px;text-align:center}
 .seat .stak{display:flex;gap:4px;align-items:center;margin-top:4px;font-size:11px;color:var(--mut)}.seat .stak input{width:60px}
 .seat .qa{display:flex;gap:4px}.seat .qa button{flex:1;padding:6px 4px;font-size:11px}
-.seat .qa .qp.on{background:#4f9fb0;color:#06131a}.seat .qa .qs.on{background:#c8473b;color:#fff}
+.seat .qa .qp.on{background:#4f9fb0;color:#06131a}.seat .qa .qs.on,.seat .qa .qr.on{background:#c8473b;color:#fff}.seat .qa .qh.on{background:var(--acc);color:#0b0d12}.seat .qa .qr{border:1px dashed #c8473b}
 .seat.fold{opacity:.55}.seat .fl{font-size:10px;color:var(--mut);margin-top:3px}.seat .tt{font-size:11px;color:var(--mut);padding:6px 0}
 .seat .ty{font-size:10px;margin-top:3px;color:#ffe89a;min-height:12px}
 .m-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.m-row select{width:auto}
@@ -327,7 +327,7 @@ code{background:#2a2f3a;padding:1px 6px;border-radius:4px;font-size:13px}
   <div class="m-row" style="margin-top:8px"><span class="m-lab"><b style="color:#fff">1.</b> ¿Dónde está el botón (D)?</span> <span id="mDsel"></span> <span class="m-mut">· vos estás siempre abajo</span></div>
   <div class="m-row" style="margin-top:4px"><span class="m-lab"><b style="color:#fff">2.</b> Todos arrancan en fold. Tocá <b>Paga</b> o <b>Sube</b> en los que entraron y corregí las bb si hace falta.</span></div>
   <div class="felt" id="felt"><div class="felt-c" id="feltC"></div></div>
-  <div class="m-row"><span class="m-lab">Después de tu acción:</span> <span id="mAfter"></span></div>
+  <div class="m-row"><span class="m-lab"><b style="color:#fff">3.</b> Si te resubieron:</span> <span id="mAfter"></span></div>
   <div class="m-status" id="mStatus"></div>
   <div id="mVillain"></div>
 </div>
@@ -496,45 +496,66 @@ const OPENSZ={EP:2,MP:2.1,CO:2.2,BTN:2.4,SB:2.6};
 function betOf(p){if(M.bet[p]!=null)return M.bet[p];const a=M.act[p];let cur=0;const hi=PRE.indexOf(p);
   for(const q of PRE.slice(0,hi)){const aq=M.act[q];if(aq&&aq!=="fold")cur=Math.max(cur,betOf(q))}
   if(a==="open")return OPENSZ[p]||2.5;if(a==="limp")return 1;if(a==="call")return cur||1;if(a==="3bet"||a==="4bet")return Math.round(cur*(["SB","BB"].includes(p)?4:3)*2)/2;return 0}
-function potInfo(me){const hi=PRE.indexOf(me);let pot=0,cur=1;
-  PRE.forEach((q,i)=>{const bl=q==="SB"?0.5:q==="BB"?1:0;const a=i<hi?M.act[q]:null;const b=a&&a!=="fold"?betOf(q):0;pot+=Math.max(b,q===me?0:bl);if(a&&a!=="fold")cur=Math.max(cur,b)});
-  const mine=me==="SB"?0.5:me==="BB"?1:0;pot+=mine;const toCall=Math.max(0,cur-mine);
-  if(!Object.values(M.act).some(a=>a&&a!=="fold"))return `<br><span class="m-mut">Bote: ${pot.toFixed(1)}bb.</span>`;
-  const eq=toCall?100*toCall/(pot+toCall):0;
-  if(!toCall)return `<br><span class="m-mut">Bote: <b>${pot.toFixed(1)}bb</b> · no tenés que poner nada más: podés pasar (check).</span>`;
-  return `<br><span class="m-mut">Bote: <b>${pot.toFixed(1)}bb</b> · para pagar ponés <b>${toCall.toFixed(1)}bb</b>${toCall?` · necesitás ganar el <b>${eq.toFixed(0)}%</b> de las veces (sin contar lo que se juega después)`:""}.</span>`}
-function sizeWarn(){let w="";PRE.forEach(q=>{const a=M.act[q];if(a!=="open"&&a!=="3bet")return;const b=betOf(q);
-  if(a==="open"){const std=OPENSZ[q]||2.5;if(b>=std*1.5)w+=`<br><span style="color:#ffe89a">${q} abrió a ${b}bb (lo normal es ~${std}bb). En micro, una subida grande suele ser una mano fuerte: jugá más ajustado que la tabla y 3beteá menos de farol.</span>`;else if(b<=std*0.75)w+=`<br><span style="color:#ffe89a">${q} abrió chico (${b}bb): podés defender un poco más que la tabla.</span>`}
-  if(a==="3bet"&&M.act[PRE.find(x=>M.act[x]==="open")]){const op=betOf(PRE.find(x=>M.act[x]==="open"));if(b>=op*4.5)w+=`<br><span style="color:#ffe89a">${q} 3beteó grande (${b}bb): en micro casi siempre es valor. Ajustá tu rango.</span>`}});return w}
+function heroCtx(heroPos,kinds,before){const k=kinds.join(),later=PRE.slice(PRE.indexOf(heroPos)+1);
+  if(k===""&&heroPos!=="BB")return{opts:[["open","Subo"]],resp:{open:[later,"3bet"]}};
+  if(k==="open")return{opts:[["call","Pago"],["3bet","3beteo"]],resp:{call:[later,"Squeeze"],"3bet":[[before[0]],"4bet"]}};
+  if(k==="limp")return{opts:[["open","Subo"]],resp:{open:[["SB"],"Resube"]}};
+  return{opts:[],resp:{}}}
+function heroBet(heroPos,cur){if(M.hbet!=null)return M.hbet;if(M.hb==="open")return cur>1?3.4:(OPENSZ[heroPos]||2.5);if(M.hb==="call")return cur;if(M.hb==="3bet")return Math.round(cur*(["SB","BB"].includes(heroPos)?5:3)*2)/2;return 0}
+function reBet(hb,cur){if(M.rebet!=null)return M.rebet;if(M.hb==="open")return Math.round(hb*(cur>1?4.25:["SB","BB"].includes(M.re)?5:3)*2)/2;if(M.hb==="3bet")return Math.round(hb*(hb>=10?1.8:3)*2)/2;if(M.hb==="call")return Math.round(cur*4.5*2)/2;return 0}
 function mesaDraw(){
   const heroPos=posOf(0);st.pref=heroPos;savePref();
-  const hi=PRE.indexOf(heroPos);M.raw=M.raw||{};M.act={};let rz=0;PRE.slice(0,hi).forEach(q=>{const r=M.raw[q];if(r==="sube"){M.act[q]=["open","3bet","4bet"][Math.min(rz,2)];rz++}else if(r==="paga")M.act[q]=rz?"call":"limp"});const felt=$("felt");felt.querySelectorAll(".seat").forEach(e=>{if(e.parentNode)e.parentNode.removeChild(e)});
+  const hi=PRE.indexOf(heroPos);M.raw=M.raw||{};M.act={};let rz=0;PRE.slice(0,hi).forEach(q=>{const r=M.raw[q];if(r==="sube"){M.act[q]=["open","3bet","4bet"][Math.min(rz,2)];rz++}else if(r==="paga")M.act[q]=rz?"call":"limp"});
+  const before=PRE.slice(0,hi).filter(p=>M.act[p]),kinds=before.map(p=>M.act[p]);
+  let cur=1;before.forEach(q=>cur=Math.max(cur,betOf(q)));
+  const ctx=heroCtx(heroPos,kinds,before);if(!ctx.opts.some(o=>o[0]===M.hb)){M.hb="";M.hbet=null;M.re="";M.rebet=null}
+  const R=M.hb?ctx.resp[M.hb]:null;if(R&&M.re&&!R[0].includes(M.re)){M.re="";M.rebet=null}
+  const hb=heroBet(heroPos,cur);
+  const felt=$("felt");felt.querySelectorAll(".seat").forEach(e=>{if(e.parentNode)e.parentNode.removeChild(e)});
   for(let i=0;i<6;i++){const p=posOf(i),pi=PRE.indexOf(p),d=document.createElement("div");d.className="seat"+(i===0?" me":"");
     d.style.left=SPOT[i][0]+"%";d.style.top=SPOT[i][1]+"%";
-    const opts=pi<hi?[["","—"],["fold","Fold"],["open","Sube"],["call","Paga"],["3bet","3bet"]].concat(p==="SB"&&heroPos==="BB"?[["limp","Limp"]]:[]):[];
-    const s=M.st[i]||{},ty=i?ptype(s):null;
-    d.innerHTML=`<div class="top"><button class="dbtn${M.d===i?" on":""}" title="El botón está acá">D</button><span class="p">${p}</span><span class="who">${i===0?"VOS":"J"+i}</span></div>`+
-      (i===0?`<div class="tt">te toca</div>`:pi<hi?`<div class="qa"><button class="qp${M.raw[p]==="paga"?" on":""}">${M.act[p]==="limp"?"Limp":"Paga"}</button><button class="qs${M.raw[p]==="sube"?" on":""}">${M.act[p]==="3bet"?"3bet":M.act[p]==="4bet"?"4bet":"Sube"}</button></div>`:`<div class="tt">después</div>`)+(!M.raw[p]&&pi<hi?`<div class="fl">fold</div>`:"")+(!M.raw[p]&&(p==="SB"||p==="BB")&&p!==heroPos?`<div class="fl">ciega ${p==="SB"?"0,5":"1"}bb</div>`:"")+(pi<hi&&M.act[p]?`<div class="stak">a <input class="bt" type="number" step="0.1" min="0" value="${betOf(p)}"> bb</div>`:"")+
+    const s=M.st[i]||{},ty=i?ptype(s):null;const canRe=R&&R[0].includes(p);
+    let body="";
+    if(i===0){body=ctx.opts.length?`<div class="qa">${ctx.opts.map(([v,n])=>`<button class="qh${M.hb===v?" on":""}" data-v="${v}">${n}</button>`).join("")}</div>`+(M.hb?`<div class="stak">a <input class="hbt" type="number" step="0.1" min="0" value="${hb}"> bb</div>`:`<div class="fl">te toca · marcá qué hiciste para seguir</div>`):`<div class="tt">te toca</div>`}
+    else if(pi<hi){body=`<div class="qa"><button class="qp${M.raw[p]==="paga"?" on":""}">${M.act[p]==="limp"?"Limp":"Paga"}</button><button class="qs${M.raw[p]==="sube"?" on":""}">${M.act[p]==="3bet"?"3bet":M.act[p]==="4bet"?"4bet":"Sube"}</button></div>`+(!M.raw[p]?`<div class="fl">fold</div>`:"")+(M.act[p]?`<div class="stak">a <input class="bt" type="number" step="0.1" min="0" value="${betOf(p)}"> bb</div>`:"")}
+    else body=canRe?"":`<div class="tt">${M.hb?"fold":"después"}</div>`;
+    if(canRe)body+=`<div class="qa" style="margin-top:4px"><button class="qr${M.re===p?" on":""}">${R[1]}</button></div>`+(M.re===p?`<div class="stak">a <input class="rbt" type="number" step="0.1" min="0" value="${reBet(hb,cur)}"> bb</div>`:"");
+    if(!M.raw[p]&&(p==="SB"||p==="BB")&&p!==heroPos&&!(M.re===p))body+=`<div class="fl">ciega ${p==="SB"?"0,5":"1"}bb</div>`;
+    d.innerHTML=`<div class="top"><button class="dbtn${M.d===i?" on":""}" title="El botón está acá">D</button><span class="p">${p}</span><span class="who">${i===0?"VOS":"J"+i}</span></div>`+body+
       (M.stats?`<div class="stak">bb <input class="sk" type="number" min="1" value="${M.stk[i]}"></div>`+(i?`<div class="st"><input class="sv" placeholder="VPIP" value="${s.v||""}"><input class="sp" placeholder="PFR" value="${s.p||""}"><input class="s3" placeholder="3B" value="${s.t||""}"></div><div class="ty">${ty?ty[0]:""}</div>`:""):"");
-    d.querySelector(".dbtn").onclick=()=>{M.d=i;M.act={};M.raw={};M.bet={};M.after="";mSave();mesaDraw()};
-    const tg=v=>{M.raw[p]=M.raw[p]===v?"":v;delete M.bet[p];M.after="";setTimeout(mesaDraw,0)};const qp=d.querySelector(".qp"),qs=d.querySelector(".qs");if(qp)qp.onclick=()=>tg("paga");if(qs)qs.onclick=()=>tg("sube");if(!M.raw[p]&&pi<hi)d.classList.add("fold");
+    const clr=()=>{M.hb="";M.hbet=null;M.re="";M.rebet=null};
+    d.querySelector(".dbtn").onclick=()=>{M.d=i;M.raw={};M.bet={};clr();mSave();setTimeout(mesaDraw,0)};
+    const tg=v=>{M.raw[p]=M.raw[p]===v?"":v;delete M.bet[p];clr();setTimeout(mesaDraw,0)};const qp=d.querySelector(".qp"),qs=d.querySelector(".qs");if(qp)qp.onclick=()=>tg("paga");if(qs)qs.onclick=()=>tg("sube");
+    if((pi<hi&&!M.raw[p])||(pi>hi&&M.hb&&!canRe)||(canRe&&M.re&&M.re!==p))d.classList.add("fold");
+    d.querySelectorAll(".qh").forEach(b=>b.onclick=()=>{const v=b.dataset.v;M.hb=M.hb===v?"":v;M.hbet=null;M.re="";M.rebet=null;setTimeout(mesaDraw,0)});
+    const qr=d.querySelector(".qr");if(qr)qr.onclick=()=>{M.re=M.re===p?"":p;M.rebet=null;setTimeout(mesaDraw,0)};
     const bt=d.querySelector(".bt");if(bt)bt.onchange=()=>{M.bet[p]=+String(bt.value).replace(",",".")||0;setTimeout(mesaDraw,0)};
+    const hbt=d.querySelector(".hbt");if(hbt)hbt.onchange=()=>{M.hbet=+String(hbt.value).replace(",",".")||0;setTimeout(mesaDraw,0)};
+    const rbt=d.querySelector(".rbt");if(rbt)rbt.onchange=()=>{M.rebet=+String(rbt.value).replace(",",".")||0;setTimeout(mesaDraw,0)};
     const sk=d.querySelector(".sk");if(sk)sk.onchange=()=>{M.stk[i]=+sk.value||100;mSave();setTimeout(mesaDraw,0)};
     [["sv","v"],["sp","p"],["s3","t"]].forEach(([c,k])=>{const e=d.querySelector("."+c);if(e)e.onchange=()=>{M.st[i]=Object.assign({},M.st[i],{[k]:e.value.replace(",",".")});mSave();setTimeout(mesaDraw,0)}});
     felt.appendChild(d)}
-  const before=PRE.slice(0,hi).filter(p=>M.act[p]&&M.act[p]!=="fold"),kinds=before.map(p=>M.act[p]),later=PRE.slice(hi+1);
-  let opts=[["","Todavía nada (primera decisión)"]];
-  if(before.length===0&&heroPos!=="BB")opts.push(["o3","Abrí y me 3betearon"]);
-  if(kinds.join()==="open"){opts.push(["t4","3beteé y el que abrió me 4beteó"]);opts.push(["vs","Pagué y me hicieron squeeze"])}
-  if(kinds.join()==="limp")opts.push(["lr","Subí sobre el limp y me resubió"]);
-  if(!opts.some(o=>o[0]===M.after))M.after="";
-  const needWho=M.after==="o3"||M.after==="vs";if(needWho&&!later.includes(M.afterWho))M.afterWho=later[0];
-  $("mAfter").innerHTML=`<select id="mA">${opts.map(([v,n])=>`<option value="${v}"${M.after===v?" selected":""}>${n}</option>`).join("")}</select>`+(needWho?` <span class="m-lab">¿quién?</span> <select id="mW">${later.map(p=>`<option${M.afterWho===p?" selected":""}>${p}</option>`).join("")}</select>`:"");
-  $("mDsel").innerHTML=`<select id="mD">${[0,1,2,3,4,5].map(i=>`<option value="${i}"${M.d===i?" selected":""}>${i?"J"+i:"Vos"}</option>`).join("")}</select>`;$("mD").onchange=e=>{M.d=+e.target.value;M.act={};M.raw={};M.bet={};M.after="";mSave();setTimeout(mesaDraw,0)};
-  $("mA").onchange=e=>{M.after=e.target.value;mesaDraw()};if(needWho)$("mW").onchange=e=>{M.afterWho=e.target.value;mesaDraw()};
+  // map to after
+  M.after="";M.afterWho="";
+  if(M.hb&&M.re){M.afterWho=M.re;M.after=kinds.join()==="limp"?"lr":M.hb==="open"?"o3":M.hb==="3bet"?"t4":"vs"}
+  $("mAfter").innerHTML=!ctx.opts.length?'<span class="m-mut">—</span>':!M.hb?'<span class="m-mut">Tocá en tu asiento lo que hiciste (por ejemplo <b>Subo</b>) y después quién te resubió.</span>':!M.re?`<span class="m-mut">Si alguien te resubió, tocá <b>${R[1]}</b> en su asiento.</span>`:`<span class="m-mut">${M.re} ${R[1].toLowerCase()} a ${reBet(hb,cur)}bb.</span>`;
+  $("mDsel").innerHTML=`<select id="mD">${[0,1,2,3,4,5].map(i=>`<option value="${i}"${M.d===i?" selected":""}>${i?"J"+i:"Vos"}</option>`).join("")}</select>`;$("mD").onchange=e=>{M.d=+e.target.value;M.raw={};M.bet={};M.hb="";M.hbet=null;M.re="";M.rebet=null;mSave();setTimeout(mesaDraw,0)};
   $("feltC").innerHTML=`Vos: <b>${heroPos}</b><br>Botón: ${M.d===0?"vos":"J"+M.d}<br><span style="opacity:.7">Nueva mano ↻ mueve el botón</span>`;
   mesaSolve(heroPos,before,kinds);
 }
+function potInfo(me){const hi=PRE.indexOf(me);let cur=1;const com={};
+  PRE.forEach((q,i)=>{const bl=q==="SB"?0.5:q==="BB"?1:0;com[q]=bl;if(i<hi&&M.act[q]){com[q]=Math.max(bl,betOf(q));cur=Math.max(cur,betOf(q))}});
+  const hb=M.hb?heroBet(me,cur):0;if(M.hb)com[me]=Math.max(com[me],hb);
+  let need=cur;if(M.hb&&M.re){const rb=reBet(hb,cur);com[M.re]=Math.max(com[M.re],rb);need=rb}else if(M.hb)need=com[me];
+  const pot=Object.values(com).reduce((a,b)=>a+b,0);const toCall=Math.max(0,need-com[me]);
+  if(M.hb&&!M.re)return `<br><span class="m-mut">Bote: <b>${pot.toFixed(1)}bb</b>.</span>`;
+  if(!Object.values(M.act).length&&!M.re)return `<br><span class="m-mut">Bote: ${pot.toFixed(1)}bb.</span>`;
+  if(!toCall)return `<br><span class="m-mut">Bote: <b>${pot.toFixed(1)}bb</b> · no tenés que poner nada más: podés pasar (check).</span>`;
+  const eq=100*toCall/(pot+toCall);
+  return `<br><span class="m-mut">Bote: <b>${pot.toFixed(1)}bb</b> · para pagar ponés <b>${toCall.toFixed(1)}bb</b> · necesitás ganar el <b>${eq.toFixed(0)}%</b> de las veces (sin contar lo que se juega después).</span>`}
+function sizeWarn(){let w="";PRE.forEach(q=>{const a=M.act[q];if(a!=="open"&&a!=="3bet")return;const b=betOf(q);
+  if(a==="open"){const std=OPENSZ[q]||2.5;if(b>=std*1.5)w+=`<br><span style="color:#ffe89a">${q} abrió a ${b}bb (lo normal es ~${std}bb). En micro, una subida grande suele ser una mano fuerte: jugá más ajustado que la tabla y 3beteá menos de farol.</span>`;else if(b<=std*0.75)w+=`<br><span style="color:#ffe89a">${q} abrió chico (${b}bb): podés defender un poco más que la tabla.</span>`}
+  if(a==="3bet"&&M.act[PRE.find(x=>M.act[x]==="open")]){const op=betOf(PRE.find(x=>M.act[x]==="open"));if(b>=op*4.5)w+=`<br><span style="color:#ffe89a">${q} 3beteó grande (${b}bb): en micro casi siempre es valor. Ajustá tu rango.</span>`}});return w}
 function mesaSolve(me,before,kinds){
   const k=kinds.join(),x=before[0],y=before[1];let seq="",vs="",ex="",txt="",vil=null;
   if(M.after==="o3"){seq="O3";vs=M.afterWho;txt=`Abriste de ${me} y ${vs} te 3beteó`;vil=[vs,"t"]}
@@ -562,8 +583,8 @@ function mVill(vil){const box=$("mVillain");box.innerHTML="";if(!M.stats||!vil)r
   if(pct>0&&pct<=100){const R=topRange(pct);grid=`<div class="mini">${ALL.map(h=>`<i class="${R.has(h)?"in":""}" title="${h}"></i>`).join("")}</div>`}
   box.innerHTML=`<div class="vill"><div>${grid||'<span class="m-mut">Cargá su '+stat[0]+' para ver el rango.</span>'}</div><div><b>${vil[0]} (J${i})</b>${pct?` · ${stat[0]} ${pct}%: rango estimado = el mejor ${pct}% de las manos (en naranja).`:""}${ty?`<br><b style="color:#ffe89a">${ty[0]}.</b> ${ty[1]}`:""}<br><span class="m-mut">Estimación general a partir de sus stats, no una tabla exacta. Para ${vil[1]==="t"?"un 3bet":"una apertura"} el rango real depende de la posición; con menos de ~300 manos de muestra, los stats engañan.</span></div></div>`;}
 function mStat(t,bad){const e=$("mStatus");e.innerHTML=t;e.className="m-status"+(bad?" bad":"");if(bad){$("gridBox").innerHTML='<div class="empty">Sin tabla para esta situación.</div>';$("legend").innerHTML="";$("detail").innerHTML="";$("note").innerHTML=""}}
-$("mNext").onclick=()=>{M.d=(M.d+1)%6;M.act={};M.raw={};M.bet={};M.after="";mSave();mesaDraw()};
-$("mReset").onclick=()=>{M.act={};M.raw={};M.bet={};M.after="";M.st=[{},{},{},{},{},{}];M.stk=[100,100,100,100,100,100];mSave();mesaDraw()};
+$("mNext").onclick=()=>{M.d=(M.d+1)%6;M.act={};M.raw={};M.bet={};M.hb="";M.hbet=null;M.re="";M.rebet=null;M.after="";mSave();mesaDraw()};
+$("mReset").onclick=()=>{M.act={};M.raw={};M.bet={};M.hb="";M.hbet=null;M.re="";M.rebet=null;M.after="";M.st=[{},{},{},{},{},{}];M.stk=[100,100,100,100,100,100];mSave();mesaDraw()};
 $("mStats").checked=M.stats;$("mStats").onchange=e=>{M.stats=e.target.checked;mSave();mesaDraw()};
 window.mesaDraw=mesaDraw;window.render=render;
 
