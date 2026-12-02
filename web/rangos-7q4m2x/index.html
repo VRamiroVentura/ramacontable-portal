@@ -71,6 +71,31 @@ code{background:#2a2f3a;padding:1px 6px;border-radius:4px;font-size:13px}
 .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700}.tag.g{background:#1f5a43;color:#bff5dc}.tag.y{background:#5a4b12;color:#ffe89a}.tag.r{background:#5a1f1f;color:#ffbdbd}
 .calc{margin-top:10px;font-size:14px}.calc input{width:80px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:5px;padding:5px;margin:0 4px}
 @media(max-width:760px){.mate td,.mate th{padding:6px;font-size:12.5px}}
+.mesa{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;max-width:720px}
+.mesa-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.mesa-h button{padding:6px 9px;font-size:11px}
+.m-chk{margin-left:auto;font-size:12px;color:var(--mut);display:flex;gap:4px;align-items:center}
+.m-mut{color:var(--mut);font-size:12px}
+.felt{position:relative;height:540px;margin:10px 0}
+.felt-c{position:absolute;left:12%;right:12%;top:20%;bottom:24%;flex-direction:column;gap:4px;border-radius:200px;background:radial-gradient(ellipse at center,#1d5a42 0%,#123a2b 75%);border:6px solid #3b2a1c;display:flex;align-items:center;justify-content:center;color:#cfe8dc;font-size:12px;text-align:center;padding:10px}
+.seat{position:absolute;width:150px;transform:translate(-50%,-50%);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px;text-align:center;font-size:12px}
+.seat.me{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.seat .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.seat .p{font-weight:800;font-size:14px}.seat .who{font-size:10px;color:var(--mut)}
+.dbtn{width:24px;height:24px;border-radius:50%;padding:0;font-size:11px;background:#2a2f3a;color:#888}
+.dbtn.on{background:#fff;color:#000}
+.seat select,.seat input,.m-row select{width:100%;background:var(--btn);color:var(--txt);border:1px solid var(--line);border-radius:5px;padding:3px;font-size:12px;box-sizing:border-box}
+.seat select:disabled{opacity:.4}
+.seat .st{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin-top:4px}.seat .st input{padding:2px;font-size:11px;text-align:center}
+.seat .stak{display:flex;gap:4px;align-items:center;margin-top:4px;font-size:11px;color:var(--mut)}.seat .stak input{width:60px}
+.seat .ty{font-size:10px;margin-top:3px;color:#ffe89a;min-height:12px}
+.m-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.m-row select{width:auto}
+.m-lab{color:var(--mut)}
+.m-status{margin-top:10px;font-size:13.5px;padding:8px 10px;border-radius:6px;background:#11141a;border-left:3px solid var(--acc)}
+.m-status.bad{border-left-color:#e5534b}
+.vill{margin-top:10px;background:#11141a;border-radius:8px;padding:10px;font-size:13px;display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:start}
+.mini{display:grid;grid-template-columns:repeat(13,1fr);gap:1px}.mini i{display:block;aspect-ratio:1;background:#232733;border-radius:1px}.mini i.in{background:#e08a35}
+@media(max-width:760px){.felt{height:620px}.seat{width:112px}.vill{grid-template-columns:1fr}}
+
 </style></head>
 <body>
 <div class="topnav"><button class="on" id="navR">Rangos</button><button id="navM">Matemática y conceptos</button><span class="stk">Rangos para <b>micro stakes</b> · 6-max · 100bb</span></div>
@@ -86,7 +111,18 @@ code{background:#2a2f3a;padding:1px 6px;border-radius:4px;font-size:13px}
     <div class="row"><button id="guiaBtn">Cómo usar las tablas</button></div>
   </div>
   <div>
-    <h3>TU POSICIÓN</h3>
+    <div class="mesa" id="mesa">
+  <div class="mesa-h"><b>Mesa</b> <span class="m-mut">· tocá <b>D</b> donde está el botón y marcá lo que hizo cada uno</span>
+    <label class="m-chk"><input type="checkbox" id="mStats"> Stats y stacks</label>
+    <button id="mNext" title="Mueve el botón un lugar y borra las acciones">Nueva mano ↻</button>
+    <button id="mReset" title="Borra acciones, stats y stacks">Borrar todo</button></div>
+  <div class="felt" id="felt"><div class="felt-c" id="feltC"></div></div>
+  <div class="m-row"><span class="m-lab">Después de tu acción:</span> <span id="mAfter"></span></div>
+  <div class="m-status" id="mStatus"></div>
+  <div id="mVillain"></div>
+</div>
+
+    <h3>TU POSICIÓN <span id="pinlbl" style="color:#ffe89a;letter-spacing:0;text-transform:none;font-weight:600"></span></h3>
     <div class="row" id="hero"></div>
     <div id="vsBox"><h3>VS POSICIÓN</h3><div class="row" id="vs"></div></div>
     <div id="exBox"><h3>EXTRA ACTIONS</h3><div class="row" id="ex"></div></div>
@@ -367,6 +403,7 @@ const SEQINFO={
  C4:"<b>Uno abrió, otro 3beteó y vos todavía no hablaste.</b> Cold 4bet: re-subís a unas 18-22bb; es un rango muy fuerte y chico. Lo que no tiene color se foldea."
 };
 let data,st;
+function savePref(){try{localStorage.setItem("rangos_pos",st.pref)}catch(e){}}
 function start(DEFAULT){
 data=null;
 try{const s=JSON.parse(localStorage.getItem("rangos_web_v2"));if(s&&s._ver===DEFAULT._ver)data=s}catch(e){data=null}
@@ -374,7 +411,7 @@ if(!data)data=JSON.parse(JSON.stringify(DEFAULT));
 const save=()=>{try{localStorage.setItem("rangos_web_v2",JSON.stringify(data))}catch(e){}};
 
 const nameOf=a=>(data._names&&data._names[st.seq+a.k])||a.n;
-st={pure:true,seq:"OR",hero:"SB",vs:"",ex:"",edit:false,brush:"raise"};
+st={pref:(()=>{try{return localStorage.getItem("rangos_pos")||""}catch(e){return ""}})(),pure:true,seq:"OR",hero:"SB",vs:"",ex:"",edit:false,brush:"raise"};
 const key=()=>st.seq+"|"+st.hero+"|"+(NOVS[st.seq]?"":st.vs)+(st.ex?"|"+st.ex:"");
 const actsNow=()=>ACTIONS[st.seq+(st.ex?"|"+st.ex:"")]||ACTIONS[st.seq];
 const $=id=>document.getElementById(id);
@@ -383,10 +420,11 @@ function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";set
 function btns(el,items,cur,on,exists){el.innerHTML="";items.forEach(it=>{const b=document.createElement("button");b.textContent=it.n||it;const k=it.k||it;if(k===cur)b.classList.add("on");if(exists&&!exists(k))b.classList.add("dis");b.onclick=()=>on(k);el.appendChild(b)})}
 
 function render(){
-  const seqEl=$("seq");seqEl.innerHTML="";SEQ.forEach(s=>{const b=document.createElement("button");b.textContent=s.n;if(s.k===st.seq)b.classList.add("on");b.onclick=()=>{st.seq=s.k;st.hero=HEROES[s.k][0];st.vs=NOVS[s.k]?"":(vsList(st.hero)[0]||"");st.ex="";st.brush=ACTIONS[s.k][0].k;render()};seqEl.appendChild(b)});
-  btns($("hero"),HEROES[st.seq],st.hero,k=>{st.hero=k;if(!NOVS[st.seq])st.vs=vsList(k)[0]||"";render()},k=>NOVS[st.seq]?!!data[st.seq+"|"+k+"|"]:(DYN[st.seq]?vsList(k).length>0:true));
+  const seqEl=$("seq");seqEl.innerHTML="";SEQ.forEach(s=>{const b=document.createElement("button");b.textContent=s.n;if(s.k===st.seq)b.classList.add("on");b.onclick=()=>{const prevVs=st.vs;st.seq=s.k;st.ex="";const ok=h=>NOVS[s.k]?!!data[s.k+"|"+h+"|"]:(DYN[s.k]?vsList(h).length>0:true);const L=HEROES[s.k].filter(ok);st.hero=(st.pref&&L.includes(st.pref))?st.pref:(L[0]||HEROES[s.k][0]);const V=NOVS[s.k]?[]:vsList(st.hero);st.vs=NOVS[s.k]?"":(V.includes(prevVs)?prevVs:(V[0]||""));st.brush=ACTIONS[s.k][0].k;render()};seqEl.appendChild(b)});
+  btns($("hero"),HEROES[st.seq],st.hero,k=>{st.hero=k;st.pref=k;savePref();if(!NOVS[st.seq]){const V=vsList(k);if(!V.includes(st.vs))st.vs=V[0]||""}render()},k=>NOVS[st.seq]?!!data[st.seq+"|"+k+"|"]:(DYN[st.seq]?vsList(k).length>0:true));
   $("vsBox").style.display=NOVS[st.seq]?"none":"block";
   if(!NOVS[st.seq])btns($("vs"),vsList(st.hero).map(v=>({k:v,n:vsLabel(v)})),st.vs,k=>{st.vs=k;render()},k=>!!data[st.seq+"|"+st.hero+"|"+k]);
+  $("pinlbl").textContent=st.pref?(st.hero===st.pref?"· fijada en "+st.pref+" para todas las tablas":"· tu posición fijada es "+st.pref+" (esta secuencia no la tiene)"):"";
   const exl=EXTRA[st.seq]||[];$("exBox").style.display=exl.length?"block":"none";
   if(exl.length){const ex=$("ex");ex.innerHTML="";exl.forEach(e=>{const b=document.createElement("button");b.textContent=e.n;if(st.ex===e.k)b.classList.add("on");b.onclick=()=>{st.ex=st.ex===e.k?"":e.k;st.brush=actsNow()[0].k;render()};ex.appendChild(b)})}
   const acts=actsNow(),r=data[key()];
@@ -432,6 +470,82 @@ $("copy").onclick=()=>{const r=data[key()];if(!r)return;const s=ALL.filter(h=>r.
 $("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));a.download="rangos.json";a.click()};
 $("imp").onclick=()=>$("file").click();
 $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{data=JSON.parse(t);save();render();toast("Importado")}catch(err){toast("JSON inválido")}})};
+
+const ORDER_CW=["BTN","SB","BB","EP","MP","CO"],PRE=["EP","MP","CO","BTN","SB","BB"];
+const SPOT=[[50,86],[13,64],[15,17],[50,9],[85,17],[87,64]];
+const RANK=["AA", "KK", "QQ", "AKs", "JJ", "AQs", "AJs", "AKo", "KQs", "TT", "KJs", "AQo", "QJs", "JTs", "99", "KTs", "KQo", "QTs", "AJo", "T9s", "88", "ATs", "A9s", "A8s", "A7s", "A6s", "A5s", "A4s", "A3s", "Q9s", "KJo", "77", "K9s", "K8s", "ATo", "K6s", "J9s", "K7s", "K5s", "66", "QJo", "A2s", "98s", "A9o", "Q8s", "55", "T8s", "KTo", "QTo", "J8s", "87s", "76s", "Q7s", "44", "Q6s", "JTo", "97s", "K4s", "K3s", "A8o", "J7s", "65s", "Q5s", "54s", "86s", "T7s", "A5o", "33", "22", "J9o", "T9o", "75s", "K2s", "Q9o", "A7o", "A6o", "64s", "96s", "Q4s", "Q3s", "J6s", "J5s", "J4s", "K9o", "T6s", "A4o", "Q2s", "98o", "K8o", "85s", "53s", "T8o", "74s", "87o", "T5s", "J3s", "95s", "J8o", "76o", "K7o", "43s", "A3o", "A2o", "97o", "32s", "86o", "65o", "42s", "75o", "54o", "J2s", "T7o", "K6o", "63s", "K5o", "K4o", "64o", "K3o", "43o", "K2o", "96o", "52s", "53o", "32o", "T4s", "T3s", "T2s", "Q8o", "Q7o", "Q6o", "Q5o", "85o", "Q4o", "Q3o", "Q2o", "42o", "94s", "93s", "92s", "74o", "84s", "83s", "82s", "J7o", "J6o", "J5o", "J4o", "J3o", "63o", "J2o", "73s", "72s", "52o", "T6o", "62s", "T5o", "T4o", "T3o", "T2o", "95o", "94o", "93o", "92o", "84o", "83o", "82o", "73o", "72o", "62o"];
+let M=(()=>{try{const s=JSON.parse(localStorage.getItem("rangos_mesa"));if(s&&s.st)return Object.assign(s,{act:{},after:"",afterWho:""})}catch(e){}return null})()||{d:3,act:{},after:"",afterWho:"",stats:false,st:[{},{},{},{},{},{}],stk:[100,100,100,100,100,100]};
+const mSave=()=>{try{localStorage.setItem("rangos_mesa",JSON.stringify({d:M.d,stats:M.stats,st:M.st,stk:M.stk}))}catch(e){}};
+const posOf=i=>ORDER_CW[(i-M.d+6)%6];
+const seatOf=p=>[0,1,2,3,4,5].find(i=>posOf(i)===p);
+function ptype(s){const v=+s.v,p=+s.p,t=+s.t;if(!s.v&&!s.p&&!s.t)return null;
+  if(v>=40)return["Muy suelto (fish)","Pagá y aislá más por valor; casi no le farolees."];
+  if(s.p&&v-p>=12)return["Pasivo, paga mucho","Apostale fuerte por valor y faroleá poco; sus subidas suelen ser manos fuertes."];
+  if(s.t&&t>=9)return["3betea mucho","Pagá o 4beteá más contra sus 3bets; tus aperturas débiles se foldean."];
+  if(v&&v<=18)return["Tight / nit","Respetá sus subidas y robale más las ciegas."];
+  return["Regular estándar","Usá las tablas tal cual."];}
+function topRange(pct){const out=new Set();let acc=0;for(const h of RANK){if(acc>=pct*13.26)break;out.add(h);acc+=combos(h)}return out}
+function mesaDraw(){
+  const heroPos=posOf(0);st.pref=heroPos;savePref();
+  const hi=PRE.indexOf(heroPos);const felt=$("felt");felt.querySelectorAll(".seat").forEach(e=>{if(e.parentNode)e.parentNode.removeChild(e)});
+  for(let i=0;i<6;i++){const p=posOf(i),pi=PRE.indexOf(p),d=document.createElement("div");d.className="seat"+(i===0?" me":"");
+    d.style.left=SPOT[i][0]+"%";d.style.top=SPOT[i][1]+"%";
+    const opts=pi<hi?[["","—"],["fold","Fold"],["open","Sube"],["call","Paga"],["3bet","3bet"]].concat(p==="SB"&&heroPos==="BB"?[["limp","Limp"]]:[]):[];
+    const s=M.st[i]||{},ty=i?ptype(s):null;
+    d.innerHTML=`<div class="top"><button class="dbtn${M.d===i?" on":""}" title="El botón está acá">D</button><span class="p">${p}</span><span class="who">${i===0?"VOS":"J"+i}</span></div>`+
+      (i===0?`<select disabled><option>te toca</option></select>`:pi<hi?`<select class="ac">${opts.map(([v,n])=>`<option value="${v}"${(M.act[p]||"")===v?" selected":""}>${n}</option>`).join("")}</select>`:`<select disabled><option>después</option></select>`)+
+      (M.stats?`<div class="stak">bb <input class="sk" type="number" min="1" value="${M.stk[i]}"></div>`+(i?`<div class="st"><input class="sv" placeholder="VPIP" value="${s.v||""}"><input class="sp" placeholder="PFR" value="${s.p||""}"><input class="s3" placeholder="3B" value="${s.t||""}"></div><div class="ty">${ty?ty[0]:""}</div>`:""):"");
+    d.querySelector(".dbtn").onclick=()=>{M.d=i;M.act={};M.after="";mSave();mesaDraw()};
+    const ac=d.querySelector(".ac");if(ac)ac.onchange=()=>{M.act[p]=ac.value;M.after="";mesaDraw()};
+    const sk=d.querySelector(".sk");if(sk)sk.onchange=()=>{M.stk[i]=+sk.value||100;mSave();setTimeout(mesaDraw,0)};
+    [["sv","v"],["sp","p"],["s3","t"]].forEach(([c,k])=>{const e=d.querySelector("."+c);if(e)e.onchange=()=>{M.st[i]=Object.assign({},M.st[i],{[k]:e.value.replace(",",".")});mSave();setTimeout(mesaDraw,0)}});
+    felt.appendChild(d)}
+  const before=PRE.slice(0,hi).filter(p=>M.act[p]&&M.act[p]!=="fold"),kinds=before.map(p=>M.act[p]),later=PRE.slice(hi+1);
+  let opts=[["","Todavía nada (primera decisión)"]];
+  if(before.length===0&&heroPos!=="BB")opts.push(["o3","Abrí y me 3betearon"]);
+  if(kinds.join()==="open"){opts.push(["t4","3beteé y el que abrió me 4beteó"]);opts.push(["vs","Pagué y me hicieron squeeze"])}
+  if(kinds.join()==="limp")opts.push(["lr","Subí sobre el limp y me resubió"]);
+  if(!opts.some(o=>o[0]===M.after))M.after="";
+  const needWho=M.after==="o3"||M.after==="vs";if(needWho&&!later.includes(M.afterWho))M.afterWho=later[0];
+  $("mAfter").innerHTML=`<select id="mA">${opts.map(([v,n])=>`<option value="${v}"${M.after===v?" selected":""}>${n}</option>`).join("")}</select>`+(needWho?` <span class="m-lab">¿quién?</span> <select id="mW">${later.map(p=>`<option${M.afterWho===p?" selected":""}>${p}</option>`).join("")}</select>`:"");
+  $("mA").onchange=e=>{M.after=e.target.value;mesaDraw()};if(needWho)$("mW").onchange=e=>{M.afterWho=e.target.value;mesaDraw()};
+  $("feltC").innerHTML=`Vos: <b>${heroPos}</b><br>Botón: ${M.d===0?"vos":"J"+M.d}<br><span style="opacity:.7">Nueva mano ↻ mueve el botón</span>`;
+  mesaSolve(heroPos,before,kinds);
+}
+function mesaSolve(me,before,kinds){
+  const k=kinds.join(),x=before[0],y=before[1];let seq="",vs="",ex="",txt="",vil=null;
+  if(M.after==="o3"){seq="O3";vs=M.afterWho;txt=`Abriste de ${me} y ${vs} te 3beteó`;vil=[vs,"t"]}
+  else if(M.after==="t4"){seq="T4";vs=x;txt=`3beteaste el open de ${x} y te 4beteó`;vil=[x,"p"]}
+  else if(M.after==="vs"){seq="VS";vs=x+"+"+M.afterWho;txt=`Pagaste el open de ${x} y ${M.afterWho} hizo squeeze`;vil=[M.afterWho,"t"]}
+  else if(M.after==="lr"){seq="LP";ex="LR";txt="Subiste sobre el limp y la SB te resubió";vil=["SB","v"]}
+  else if(k===""){if(me==="BB"){$("mVillain").innerHTML="";return mStat("Todos foldearon: ganaste las ciegas.",false)}seq="OR";txt=`Nadie entró: open raise desde ${me}`}
+  else if(k==="limp"){seq="LP";txt="La SB completó (limp) y vos estás en BB";vil=["SB","v"]}
+  else if(k==="open"){seq="TB";vs=x;txt=`${x} abrió y te toca en ${me}`;vil=[x,"p"]}
+  else if(k==="open,call"){seq="SQ";vs=x+"+"+y;txt=`${x} abrió, ${y} pagó: squeeze o call`;vil=[x,"p"]}
+  else if(k==="open,3bet"){seq="C4";vs=x+"+"+y;txt=`${x} abrió, ${y} 3beteó: cold 4bet`;vil=[y,"t"]}
+  else{$("mVillain").innerHTML="";return mStat("Esta secuencia no está en tus tablas (por ejemplo, varios calls, limps de otras posiciones o un 3bet sin open antes).",true)}
+  // stacks
+  let warn="";if(M.stats){const ids=[0].concat((vil?[vil[0]]:before).map(seatOf).filter(i=>i!==undefined));const eff=Math.min(...ids.map(i=>M.stk[i]||100));
+    if(eff<90)warn=` <br><span style="color:#ffbdbd">Stack efectivo: <b>${eff}bb</b>. Las tablas son para 100bb: con menos, se juega más all-in y se paga menos${eff<=40?" (con 40bb o menos, cambian mucho: usalas solo como referencia)":""}.</span>`;
+    else if(eff>130)warn=` <br><span style="color:#ffe89a">Stack efectivo: <b>${eff}bb</b>. Con más de 100bb, las manos especulativas (pares chicos, suited) ganan valor y las offsuit débiles pierden.</span>`;}
+  const key=seq+"|"+me+"|"+(NOVS[seq]?"":vs)+(ex?"|"+ex:"");
+  if(!data[key]){mVill(vil);return mStat(`${txt}. Esta tabla no la tenemos cargada todavía.`+warn,true)}
+  st.seq=seq;st.hero=me;st.vs=NOVS[seq]?"":vs;st.ex=ex;st.brush=(ACTIONS[seq+(ex?"|"+ex:"")]||ACTIONS[seq])[0].k;
+  mStat(`<b>${txt}.</b> Abajo está tu tabla para esta situación.`+warn,false);render();mVill(vil);
+}
+function mVill(vil){const box=$("mVillain");box.innerHTML="";if(!M.stats||!vil)return;const i=seatOf(vil[0]);if(i===undefined||i===0)return;const s=M.st[i]||{};
+  const stat={p:["PFR",s.p],t:["3bet",s.t],v:["VPIP",s.v]}[vil[1]];const pct=parseFloat(stat[1]);const ty=ptype(s);
+  if(!pct&&!ty)return;let grid="";
+  if(pct>0&&pct<=100){const R=topRange(pct);grid=`<div class="mini">${ALL.map(h=>`<i class="${R.has(h)?"in":""}" title="${h}"></i>`).join("")}</div>`}
+  box.innerHTML=`<div class="vill"><div>${grid||'<span class="m-mut">Cargá su '+stat[0]+' para ver el rango.</span>'}</div><div><b>${vil[0]} (J${i})</b>${pct?` · ${stat[0]} ${pct}%: rango estimado = el mejor ${pct}% de las manos (en naranja).`:""}${ty?`<br><b style="color:#ffe89a">${ty[0]}.</b> ${ty[1]}`:""}<br><span class="m-mut">Estimación general a partir de sus stats, no una tabla exacta. Para ${vil[1]==="t"?"un 3bet":"una apertura"} el rango real depende de la posición; con menos de ~300 manos de muestra, los stats engañan.</span></div></div>`;}
+function mStat(t,bad){const e=$("mStatus");e.innerHTML=t;e.className="m-status"+(bad?" bad":"");if(bad){$("gridBox").innerHTML='<div class="empty">Sin tabla para esta situación.</div>';$("legend").innerHTML="";$("detail").innerHTML="";$("note").innerHTML=""}}
+$("mNext").onclick=()=>{M.d=(M.d+1)%6;M.act={};M.after="";mSave();mesaDraw()};
+$("mReset").onclick=()=>{M.act={};M.after="";M.st=[{},{},{},{},{},{}];M.stk=[100,100,100,100,100,100];mSave();mesaDraw()};
+$("mStats").checked=M.stats;$("mStats").onchange=e=>{M.stats=e.target.checked;mSave();mesaDraw()};
+mesaDraw();
+
+
+if(st.pref&&HEROES.OR.includes(st.pref))st.hero=st.pref;
 render();
 function detail(h,v,acts){const c=combos(h);const tipo=h.length===2?"par":h[2]==="s"?"suited":"offsuit";
   const parts=acts.filter(a=>v[a.k]).map(a=>`<span class="chip" style="border-left:4px solid ${a.c}">${nameOf(a)} ${v[a.k]}%</span>`).join("");
