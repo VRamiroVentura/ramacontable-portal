@@ -566,7 +566,13 @@ function mesaSolve(me,before,kinds){
   else if(k==="limp"){seq="LP";txt="La SB completó (limp) y vos estás en BB";vil=["SB","v"]}
   else if(k==="open"){seq="TB";vs=x;txt=`${x} abrió y te toca en ${me}`;vil=[x,"p"]}
   else if(k==="open,call"){seq="SQ";vs=x+"+"+y;txt=`${x} abrió, ${y} pagó: squeeze o call`;vil=[x,"p"]}
+  else if(kinds[0]==="open"&&kinds.length>2&&kinds.slice(1).every(z=>z==="call")){const n=kinds.length-1;seq="SQ";vs=x+"+"+y;
+    txt=`${x} abrió y pagaron ${before.slice(1).join(", ")} (${n} calls)`;
+    window._isoNote=`<br><span style="color:#ffe89a">Tus tablas tienen squeeze solo con <b>un</b> call. Abajo va la de ${x} abre + ${y} paga como base. Con ${n} calls: hacé squeeze <b>más ajustado</b> (casi solo por valor) y <b>más grande</b> (sumá ~1 apertura más por cada call extra); pagar se vuelve mejor con pares chicos y suited conectadas, porque el bote es más grande.</span>`}
   else if(k==="open,3bet"){seq="C4";vs=x+"+"+y;txt=`${x} abrió, ${y} 3beteó: cold 4bet`;vil=[y,"t"]}
+  else if(kinds.length&&kinds.every(x=>x==="limp")){const n=kinds.length,sz=3+n;seq="OR";
+    txt=`${n===1?before[0]+" hizo limp":before.join(" y ")+" hicieron limp"} (pagaron 1bb sin subir)`;
+    window._isoNote=`<br><span style="color:#ffe89a">Tus tablas no tienen spots contra limpers. Referencia general: <b>aislá subiendo a ~${sz}bb</b> (3bb + 1bb por cada limper) con un rango <b>algo más ajustado</b> que tu open raise de abajo; en micro los limpers suelen ser flojos, así que subí fuerte por valor. ${["BTN","CO"].includes(me)?"En posición podés completar (pagar 1bb) con pares chicos y suited conectadas.":""}${me==="SB"?"Desde la SB podés completar con manos especulativas, pero vas a jugar fuera de posición.":""}</span>`}
   else{$("mVillain").innerHTML="";return mStat("Esta secuencia no está en tus tablas (por ejemplo, varios calls, limps de otras posiciones o un 3bet sin open antes).",true)}
   // stacks
   let warn="";if(M.stats){const ids=[0].concat((vil?[vil[0]]:before).map(seatOf).filter(i=>i!==undefined));const eff=Math.min(...ids.map(i=>M.stk[i]||100));
@@ -575,14 +581,15 @@ function mesaSolve(me,before,kinds){
   const key=seq+"|"+me+"|"+(NOVS[seq]?"":vs)+(ex?"|"+ex:"");
   if(!data[key]){mVill(vil);return mStat(`${txt}. Esta tabla no la tenemos cargada todavía.`+potInfo(me)+sizeWarn()+warn,true)}
   st.seq=seq;st.hero=me;st.vs=NOVS[seq]?"":vs;st.ex=ex;st.brush=(ACTIONS[seq+(ex?"|"+ex:"")]||ACTIONS[seq])[0].k;
-  mStat(`<b>${txt}.</b> Abajo está tu tabla para esta situación.`+potInfo(me)+sizeWarn()+warn,false);render();mVill(vil);
+  const iso=window._isoNote||"";window._isoNote="";
+  mStat(`<b>${txt}.</b> ${iso?"Abajo está la tabla más parecida, como base.":"Abajo está tu tabla para esta situación."}`+potInfo(me)+iso+sizeWarn()+warn,false);render();mVill(vil);
 }
 function mVill(vil){const box=$("mVillain");box.innerHTML="";if(!M.stats||!vil)return;const i=seatOf(vil[0]);if(i===undefined||i===0)return;const s=M.st[i]||{};
   const stat={p:["PFR",s.p],t:["3bet",s.t],v:["VPIP",s.v]}[vil[1]];const pct=parseFloat(stat[1]);const ty=ptype(s);
   if(!pct&&!ty)return;let grid="";
   if(pct>0&&pct<=100){const R=topRange(pct);grid=`<div class="mini">${ALL.map(h=>`<i class="${R.has(h)?"in":""}" title="${h}"></i>`).join("")}</div>`}
   box.innerHTML=`<div class="vill"><div>${grid||'<span class="m-mut">Cargá su '+stat[0]+' para ver el rango.</span>'}</div><div><b>${vil[0]} (J${i})</b>${pct?` · ${stat[0]} ${pct}%: rango estimado = el mejor ${pct}% de las manos (en naranja).`:""}${ty?`<br><b style="color:#ffe89a">${ty[0]}.</b> ${ty[1]}`:""}<br><span class="m-mut">Estimación general a partir de sus stats, no una tabla exacta. Para ${vil[1]==="t"?"un 3bet":"una apertura"} el rango real depende de la posición; con menos de ~300 manos de muestra, los stats engañan.</span></div></div>`;}
-function mStat(t,bad){const e=$("mStatus");e.innerHTML=t;e.className="m-status"+(bad?" bad":"");if(bad){$("gridBox").innerHTML='<div class="empty">Sin tabla para esta situación.</div>';$("legend").innerHTML="";$("detail").innerHTML="";$("note").innerHTML=""}}
+function mStat(t,bad){const e=$("mStatus");e.innerHTML=t;e.className="m-status"+(bad?" bad":"");if(bad){$("seqinfo").innerHTML="";$("gridBox").innerHTML='<div class="empty">Sin tabla para esta situación.</div>';$("legend").innerHTML="";$("detail").innerHTML="";$("note").innerHTML=""}}
 $("mNext").onclick=()=>{M.d=(M.d+1)%6;M.act={};M.raw={};M.bet={};M.hb="";M.hbet=null;M.re="";M.rebet=null;M.after="";mSave();mesaDraw()};
 $("mReset").onclick=()=>{M.act={};M.raw={};M.bet={};M.hb="";M.hbet=null;M.re="";M.rebet=null;M.after="";M.st=[{},{},{},{},{},{}];M.stk=[100,100,100,100,100,100];mSave();mesaDraw()};
 $("mStats").checked=M.stats;$("mStats").onchange=e=>{M.stats=e.target.checked;mSave();mesaDraw()};
