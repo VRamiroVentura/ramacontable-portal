@@ -192,7 +192,7 @@
     fetch(`${cfg.url}/rest/v1/convenios?select=escala&slug=eq.${encodeURIComponent(E.slug)}`, { headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key } })
       .then(r => r.ok ? r.json() : []).then(d => {
         const nueva = d && d[0] && d[0].escala;
-        if (nueva && tablaOk(nueva.tabla) && escalaCreible(nueva, E) && finEscala(nueva) >= finEscala(E) && JSON.stringify(nueva.tabla) !== JSON.stringify(E.tabla)) { Object.assign(E, nueva); pintarCategorias(); }
+        if (nueva && tablaOk(nueva.tabla) && escalaCreible(nueva, E) && (nueva.tabla || []).length * 2 > (E.tabla || []).length && finEscala(nueva) >= finEscala(E) && JSON.stringify(nueva.tabla) !== JSON.stringify(E.tabla)) { Object.assign(E, nueva); pintarCategorias(); }
       }).catch(() => {});
   }
 })();

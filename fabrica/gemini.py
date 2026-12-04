@@ -144,6 +144,7 @@ def _pausa(modelo):
 def _ordenar(modelos, liviano):
     """Flash para redactar y verificar (calidad); Lite primero para tareas livianas (agrupar, datos, vencimientos),
     que tiene mucho más cupo gratis por día. Siempre quedan los dos tipos como respaldo."""
+    modelos = [m for m in modelos if not (0 < _version(m) < 3)]  # la familia 2.x ya está retirada (404): no se gasta un pedido en ella
     flash = [m for m in modelos if "lite" not in m][:3]
     lite = [m for m in modelos if "lite" in m][:3]
     return lite + flash if liviano else flash + lite

@@ -371,7 +371,10 @@ def cargar_convenios():
                 creible = _escala_creible(c.get("escala"), loc.get("escala"))
                 if not creible and _escala_ok(c.get("escala")):
                     print(f"Aviso: la escala de {c['slug']} en la base tiene importes imposibles; se usa la del repo.")
-                if _escala_ok(loc.get("escala")) and (not creible or _fin_escala(loc["escala"]) > _fin_escala(c.get("escala"))):
+                hoy_ym = (datetime.date.today().year, datetime.date.today().month)
+                futura = _ini_escala(c.get("escala")) > hoy_ym and _ini_escala(loc.get("escala")) <= hoy_ym <= _fin_escala(loc.get("escala"))
+                corta = _fin_escala(loc.get("escala")) == _fin_escala(c.get("escala")) and len((loc.get("escala") or {}).get("tabla") or []) >= 2 * len((c.get("escala") or {}).get("tabla") or [])
+                if _escala_ok(loc.get("escala")) and (not creible or futura or corta or _fin_escala(loc["escala"]) > _fin_escala(c.get("escala"))):
                     c = dict(c, escala=loc["escala"], historial=c.get("historial") or loc.get("historial") or [],
                              actualizado=loc.get("actualizado") or c.get("actualizado"), fuente=loc.get("fuente") or c.get("fuente"))
                 locales[c["slug"]] = c
@@ -476,6 +479,23 @@ def _mes_col(h):
     return None
 
 
+def _meses_col(h):
+    """Todos los meses de un encabezado: «Básico nov y dic 2026» → [(2026, 11), (2026, 12)]."""
+    m0 = _mes_col(h)
+    if not m0:
+        return []
+    out = [m0]
+    hl = str(h).lower()
+    y = re.search(r"\b(\d{2}|20\d{2})\b(?!.*\b(\d{2}|20\d{2})\b)", hl)
+    for i, a in enumerate(_MES_ABR):
+        if re.search(r"\b" + a, hl) and (m0[0], i + 1) not in out:
+            out.append((m0[0], i + 1))
+    out = sorted(out)
+    if len(out) == 2 and re.search(r"\ba\b", hl) and out[1][1] > out[0][1]:  # «jun a sep 2026»: todo el rango
+        out = [(out[0][0], k) for k in range(out[0][1], out[1][1] + 1)]
+    return out
+
+
 def resumen_escala(c, notas):
     """Texto propio de cada escala armado con su tabla: ejemplo de cálculo con la categoría de referencia, cuánto aumentó en el
     período y accesos (guía de cómo liquidar, calculadora, paritarias del mes). Cambia solo cuando cambia la escala o el mes."""
@@ -488,27 +508,39 @@ def resumen_escala(c, notas):
     hoy = datetime.date.today()
     rem = [i for i in range(1, len(cab)) if "no rem" not in cab[i].lower() and "nr" != cab[i].lower().strip()]
     meses = [(i, _mes_col(cab[i])) for i in rem if _mes_col(cab[i])]
-    col = next((i for i, ym in meses if ym == (hoy.year, hoy.month)), None)
+    col = next((i for i in rem if (hoy.year, hoy.month) in _meses_col(cab[i])), None)
     if col is None:
         col = next((i for i in rem if any(_imp(f[i]) for f in filas if len(f) > i)), None)
     if col is None:
         return ""
     # categoría de referencia: la primera con valor mensual (más de $ 100.000) en esa columna
-    ref = next((f for f in filas if len(f) > col and (_imp(f[col]) or 0) > 100000 and "imgr" not in str(f[0]).lower()
-                and "mínimo" not in str(f[0]).lower()), None)
-    sig, cuando = nombre_busqueda(c), (f"{MESES[hoy.month - 1]} {hoy.year}" if any(ym == (hoy.year, hoy.month) for _, ym in meses) else ((esc.get("periodo") or "")[:1].lower() + (esc.get("periodo") or "")[1:] or "la escala vigente"))
+    buscar_ref = lambda k: next((f for f in filas if len(f) > k and (_imp(f[k]) or 0) > 100000 and "imgr" not in str(f[0]).lower()
+                                 and "mínimo" not in str(f[0]).lower()), None)
+    ref = buscar_ref(col)
+    if ref is None:  # columna por hora (casas particulares): se usa la mensual
+        col = next((i for i in rem if "mens" in cab[i].lower() and buscar_ref(i)), col)
+        ref = buscar_ref(col)
+    sig, cuando = nombre_busqueda(c), (f"{MESES[hoy.month - 1]} {hoy.year}" if col is not None and (hoy.year, hoy.month) in _meses_col(cab[col]) else ((esc.get("periodo") or "")[:1].lower() + (esc.get("periodo") or "")[1:] or "la escala vigente"))
     partes = []
     if ref:
         b = _imp(ref[col])
-        nr_col = next((i for i in range(1, len(cab)) if "no rem" in cab[i].lower() and (_mes_col(cab[i]) == _mes_col(cab[col]) or not _mes_col(cab[i]))), None)
+        nr_col = next((i for i in range(1, len(cab)) if "no rem" in cab[i].lower() and (hoy.year, hoy.month) in _meses_col(cab[i])), None)
+        if nr_col is None:
+            nr_col = next((i for i in range(1, len(cab)) if "no rem" in cab[i].lower() and (_mes_col(cab[i]) == _mes_col(cab[col]) or not _mes_col(cab[i]))), None)
         nr = _imp(ref[nr_col]) if nr_col is not None and len(ref) > nr_col else None
-        es_mes = any(ym == (hoy.year, hoy.month) for _, ym in meses)
+        es_mes = (hoy.year, hoy.month) in _meses_col(cab[col])
         nom_cat = re.sub(r"^categor[ií]a\s+", "", str(ref[0]), flags=re.I)
         cat_txt = f"la categoría <b>{e(nom_cat)}</b>"
-        txt = (f"Por ejemplo, {cat_txt} de {e(sig)} tiene {'en' if es_mes else 'en el período'} {e(cuando)} un básico de <b>$ {_num(b)}</b>. "
-               f"Sobre lo remunerativo se descuentan los aportes de ley: 11% de jubilación, 3% de PAMI y 3% de obra social (17% en total), "
-               f"así que de ese básico quedan unos <b>$ {_num(b * 0.83)}</b>, sin contar antigüedad, presentismo ni otros adicionales del convenio "
-               f"y antes de la cuota sindical.")
+        if c.get("slug") == "casas-particulares":
+            txt = (f"Por ejemplo, {cat_txt} de {e(sig)} tiene {'en' if es_mes else 'en el período'} {e(cuando)} un sueldo mínimo de <b>$ {_num(b)}</b> por mes "
+                   f"({e(cab[col])}). En este régimen los aportes y contribuciones no son un porcentaje del sueldo: son montos fijos que publica ARCA según las horas "
+                   f"semanales trabajadas (menos de 12, de 12 a menos de 16, o 16 o más), y los paga el empleador con el F.102. Sobre el mínimo se suman 1% por año de antigüedad "
+                   f"y, en zona desfavorable, el adicional que fija la comisión.")
+        else:
+            txt = (f"Por ejemplo, {cat_txt} de {e(sig)} tiene {'en' if es_mes else 'en el período'} {e(cuando)} un básico de <b>$ {_num(b)}</b>. "
+                   f"Sobre lo remunerativo se descuentan los aportes de ley: 11% de jubilación, 3% de PAMI y 3% de obra social (17% en total), "
+                   f"así que de ese básico quedan unos <b>$ {_num(b * 0.83)}</b>, sin contar antigüedad, presentismo ni otros adicionales del convenio "
+                   f"y antes de la cuota sindical.")
         if nr:
             txt += (f" Además se suman <b>$ {_num(nr)}</b> no remunerativos ({e(cab[nr_col])}): sobre esa suma no se aportan jubilación ni PAMI, "
                     f"y lo que se descuenta de obra social o sindicato depende de lo que diga el acuerdo.")
@@ -1513,7 +1545,8 @@ def _notas_cronograma(mes, notas):
     out = []
     for n in notas:
         txt = (n.get("titulo", "") + " " + n.get("slug", "").replace("-", " ") + " " + (n.get("encorto") or "")[:200]).lower()
-        if any(c in txt for c in claves) and nm in txt and y in txt:
+        tit = (n.get("titulo", "") + " " + n.get("slug", "").replace("-", " ")).lower()
+        if any(c in txt for c in claves) and nm in tit and y in tit:
             out.append(n)
     return out
 
@@ -1527,6 +1560,7 @@ def pagina_cronograma_mes(mes, notas):
     lista = _notas_cronograma(mes, notas)
     es_anses = lambda n: any(k in (n.get("titulo", "") + " " + n.get("slug", "")).lower() for k in ("anses", "jubil", "auh", "pension", "pensión", "asignacion", "asignación", "suaf", "puam"))
     anses, prov = [n for n in lista if es_anses(n)], [n for n in lista if not es_anses(n)]
+    anses.sort(key=lambda n: ("cronograma" not in n.get("titulo", "").lower(), "desempleo" in n.get("titulo", "").lower()))
     if not lista:
         PAGINAS_FINAS.add(ruta)
 
@@ -1589,7 +1623,7 @@ def pagina_vencimientos_mes(mes, notas):
             f'<td>{e(x["concepto"])}</td><td>{e(x.get("detalle") or "Todas las terminaciones")}</td></tr>' for x in items) + "</tbody></table></div>")
         claves = [(o[1], o[2], o[0]) for o in OBLIGACIONES]
         resumen = "".join(
-            f'<li><b>{e(n)}:</b> {("el " + str(int(min(xs)[8:]))) if min(xs) == max(xs) else ("del " + str(int(min(xs)[8:])) + " al " + str(int(max(xs)[8:])))} de {mes_txt} · <a href="{u}.html">por terminación</a></li>'
+            f'<li><b>{e(n)}:</b> {("el " + str(int(min(xs)[8:]))) if min(xs) == max(xs) else ("del " + str(int(min(xs)[8:])) + " al " + str(int(max(xs)[8:])))} de {mes_txt} · <a href="{u}.html">ver detalle</a></li>'
             for n, ks, u in claves for xs in [[x["fecha"] for x in items if any(k in (x["concepto"] + " " + (x.get("detalle") or "")).lower() for k in ks)]] if xs)
         intro = (f'<p>Estos son los vencimientos de ARCA de <b>{mes_txt} de {y}</b> confirmados por al menos dos fuentes (o por el organismo), '
                  f'ordenados por fecha y terminación de CUIT. Si una fecha cae en día inhábil, ya figura corrida.</p>'

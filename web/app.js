@@ -726,6 +726,17 @@
     if (anios && ms.length) out.push(`${anios[anios.length - 1]}-${p2(ms[ms.length - 1][1] + 1)}`);
     return out.sort().pop() || '0000-00';
   };
+  // Primer mes que cubre una escala (por el texto del período o, si no hay, por la primera columna con mes). Igual que _ini_escala de build.py.
+  const iniEscala = esc => {
+    if (!esc) return '9999-12';
+    const ME = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    const per = String(esc.periodo || '').toLowerCase(), anios = per.match(/20\d{2}/g);
+    const ms = ME.map((n, i) => [per.indexOf(n), i]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]);
+    if (!anios || !ms.length) return '9999-12';
+    let y = +anios[0];
+    if (anios.length === 1 && ms.length > 1 && ms[0][1] > ms[ms.length - 1][1]) y -= 1;  // «noviembre a febrero 2027»
+    return `${y}-${String(ms[0][1] + 1).padStart(2, '0')}`;
+  };
   async function cargarConvenio() {
     if (!sb || !convSlug) return;
     const { data } = await sb.from('convenios').select('*').eq('slug', convSlug).maybeSingle();
@@ -734,7 +745,10 @@
     const art = $('[data-convenio]'), finPag = (art && art.dataset.fin) || '0000-00';
     let escPag = null; try { escPag = JSON.parse(($('#escala-pagina') || {}).textContent || 'null'); } catch (e) { escPag = null; }
     const tablaOkC = t => Array.isArray(t) && t.slice(1).filter(f => Array.isArray(f) && f.slice(1).some(x => /\d/.test(String(x)))).length >= 2;
-    const baseVieja = escPag && tablaOkC(escPag.tabla) && (!tablaOkC((data.escala || {}).tabla) || !escalaCreible(data.escala, escPag) || finEscala(data.escala) < finPag);
+    const hoyM = new Date().toISOString().slice(0, 7);
+    const futura = iniEscala(data.escala) > hoyM && iniEscala(escPag) <= hoyM && hoyM <= finPag;  // la base trae una escala que todavía no rige
+    const corta = finEscala(data.escala) === finPag && ((escPag || {}).tabla || []).length >= 2 * (((data.escala || {}).tabla) || []).length;
+    const baseVieja = escPag && tablaOkC(escPag.tabla) && (!tablaOkC((data.escala || {}).tabla) || !escalaCreible(data.escala, escPag) || futura || corta || finEscala(data.escala) < finPag);
     if (!baseVieja && (new Date(data.actualizado) > new Date(cfg.build || 0) || esAdmin)) pintarConvenio(data);
     if (!esAdmin) return;
     if (baseVieja) data.escala = escPag;  // al editar se parte de la escala que se ve en la página

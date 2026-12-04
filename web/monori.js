@@ -103,7 +103,7 @@
         + fila('Ingresos Brutos', m ? (m.iibbFalta ? 'Sin dato' : fmt(m.iibb)) : '—', fmt(r.iibb))
         + fila('Aportes de autónomos', m ? 'En la cuota' : '—', fmt(r.autonomos))
         + fila('Ganancias', m ? 'En la cuota' : '—', fmt(r.gan))
-        + fila('Gastos de la actividad', m ? fmt(p.gastos) : '—', fmt(p.gastos - r.credito) + (r.credito ? ' <small>(sin el IVA que recuperás)</small>' : ''))
+        + fila('Gastos de la actividad', m ? fmt(p.gastos) : '—', fmt(p.gastos) + (r.credito ? ` <small>(incluye ${fmt(r.credito)} de IVA, que se descuenta en la fila del IVA)</small>` : ''))
         + `<tr><th>Te queda en el bolsillo</th><th>${m ? fmt(m.bolsillo) : '—'}</th><th>${fmt(r.bolsillo)}</th></tr></tbody></table></div>`
         + (m ? `<p class="ayuda">Si absorbieras todo el IVA (cobrás lo mismo que hoy), como inscripto te quedarían ${fmt(x.r100.bolsillo)}; si lo sumaras todo al precio, ${fmt(x.r0.bolsillo)}.</p>` : '')
         + `<p class="alerta-calc">Resultado estimativo: no incluye honorarios, percepciones ni casos especiales. Antes de decidir, consultalo con un contador. ¿Algo no te cierra? <a href="mailto:ramacontable@gmail.com?subject=Calculadora%20Monotributo%20o%20RI%3A%20comentario">Contanos</a>.</p>`

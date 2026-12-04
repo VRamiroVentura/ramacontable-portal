@@ -4,12 +4,77 @@
  "cct": "Ley 26.844 (régimen especial)",
  "partes": "Comisión Nacional de Trabajo en Casas Particulares (CNTCP)",
  "descripcion": "Personal de casas particulares: tareas generales, cuidado de personas, caseros, asistencia y supervisión. Las remuneraciones las fija la CNTCP por categoría y modalidad (con o sin retiro).",
- "escala": null,
- "novedades": [],
+ "escala": {
+  "periodo": "Diciembre 2026",
+  "vigencia": "Desde el 1 de diciembre de 2026",
+  "tabla": [
+   [
+    "Categoría",
+    "Hora con retiro",
+    "Hora sin retiro",
+    "Mensual con retiro",
+    "Mensual sin retiro"
+   ],
+   [
+    "1ª Supervisor/a",
+    "5.002,21",
+    "5.424,50",
+    "624.013,75",
+    "688.207,61"
+   ],
+   [
+    "2ª Personal para tareas específicas",
+    "4.770,72",
+    "5.175,33",
+    "584.026,01",
+    "643.289,43"
+   ],
+   [
+    "3ª Caseros",
+    "—",
+    "4.518,27",
+    "—",
+    "571.280,64"
+   ],
+   [
+    "4ª Asistencia y cuidado de personas",
+    "4.518,27",
+    "4.997,36",
+    "571.280,64",
+    "629.727,77"
+   ],
+   [
+    "5ª Personal para tareas generales",
+    "4.237,25",
+    "4.518,27",
+    "519.825,60",
+    "571.280,64"
+   ]
+  ],
+  "aclaraciones": "Valores mínimos de diciembre 2026 fijados por la Comisión Nacional de Trabajo en Casas Particulares (Res. CNTCP 7/2026, que rectifica la 6/2026): +1,6% sobre noviembre. Los caseros solo tienen modalidad sin retiro. La suma no remunerativa de agosto ya quedó incorporada a los salarios en noviembre. Adicionales: 1% por año de antigüedad con el mismo empleador y 31% por zona desfavorable (Res. 4/2026). Los aportes y contribuciones no son un porcentaje: son montos fijos según las horas semanales trabajadas, que publica ARCA."
+ },
+ "novedades": [
+  {
+   "h": "Aumento de diciembre 2026"
+  },
+  {
+   "p": "La CNTCP fijó un aumento del 1,6% para diciembre de 2026 sobre los salarios mínimos de noviembre. La Resolución 7/2026 rectificó los valores publicados en la 6/2026: los de esta tabla son los rectificados."
+  },
+  {
+   "p": "El aguinaldo de diciembre es el 50% de la mayor remuneración mensual del semestre; si la trabajadora cobra por hora, se calcula sobre lo efectivamente cobrado."
+  }
+ ],
  "calculo": [],
  "nr": [],
  "recibo": [],
  "preguntas": [],
- "historial": [],
- "buscar_portal": "servicio domestico escala salarial"
+ "historial": [
+  {
+   "periodo": "Diciembre 2026 (Res. CNTCP 7/2026)",
+   "fecha": "2026-12-04"
+  }
+ ],
+ "buscar_portal": "servicio domestico escala salarial",
+ "actualizado": "2026-12-04",
+ "fuente": "Res. CNTCP 7/2026 (rectifica la 6/2026). Valores publicados por El Cronista y Ámbito (diciembre 2026) y Dato Puro, coincidentes."
 }

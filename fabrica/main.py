@@ -51,7 +51,10 @@ def _prompt(nombre):
 def _slug(t):
     t = unicodedata.normalize("NFD", str(t or "").lower())
     t = "".join(c for c in t if unicodedata.category(c) != "Mn")
-    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:80] or "nota"
+    t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+    if len(t) > 80:  # se corta en una palabra completa (antes quedaban direcciones como «...-diciembre-20»)
+        t = t[:81].rsplit("-", 1)[0]
+    return t or "nota"
 
 
 def _slug_sin_anio_falso(slug, nota):
