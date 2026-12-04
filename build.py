@@ -2643,6 +2643,45 @@ def texto_mes(pref, t, mes, valor):
     return f"<h2>Cómo viene en {nom(mes)}</h2>{html_}" if html_ else ""
 
 
+# Títulos y descripciones que invitan a entrar en las páginas del mes en curso (Search Console 4/12: con el número en el título,
+# 0,1–0,3% de clics porque Google ya muestra el valor). La del mes que viene no se toca: con el cálculo anticipado tiene 9% de clics.
+TIT_CTR = {
+    "tope-aportes": ("Tope de aportes {mes}: máximo, mínimo y calculadora",
+                     "Base máxima y mínima de aportes y contribuciones de {mes}, calculadora de aportes con tope para sueldos altos y el valor de {sig} anticipado."),
+    "ffep": ("FFEP {mes}: suma fija de ART por trabajador",
+             "Cuánto es el FFEP (suma fija de la ART) de {mes} por trabajador, cuánto pagás según la cantidad de empleados y desde qué período rige."),
+    "salario-minimo": ("Salario mínimo {mes}: por mes, por hora y calculadora",
+                       "Salario mínimo vital y móvil de {mes}: valor mensual y por hora, calculadora para jornada reducida y lo que ya está fijado para {sig}."),
+}
+
+
+def calc_mes(pref, monto, mes_txt):
+    """Calculadora chiquita en la página del mes: le da a la página algo que el resultado de Google no tiene."""
+    if not monto:
+        return ""
+    if pref == "tope-aportes":
+        cuerpo = ('<label>Sueldo bruto remunerativo <input name="v" inputmode="decimal" placeholder="Ej.: 6.000.000"></label>',
+                  f"var b=Math.min(v,{monto});o.innerHTML='Se aporta sobre <b>$ '+f(b)+'</b>'+(v>{monto}?' (el sueldo supera el tope de {mes_txt})':'')+'. Aportes del trabajador: jubilación 11% $ '+f(b*.11)+' · PAMI 3% $ '+f(b*.03)+' · obra social 3% $ '+f(b*.03)+' · <b>total $ '+f(b*.17)+'</b>.'")
+        tit = f"Calculá los aportes con el tope de {mes_txt}"
+    elif pref == "ffep":
+        cuerpo = ('<label>Cantidad de trabajadores <input name="v" inputmode="numeric" placeholder="Ej.: 5"></label>',
+                  f"o.innerHTML='FFEP del mes: <b>$ '+f(Math.round(v)*{monto})+'</b> ('+Math.round(v)+' × $ '+f({monto})+'), junto con la cuota de la ART en el F.931.'")
+        tit = f"¿Cuánto pagás de FFEP en {mes_txt}?"
+    elif pref == "salario-minimo":
+        cuerpo = ('<label>Horas semanales trabajadas <input name="v" inputmode="decimal" placeholder="Ej.: 30"></label>',
+                  f"var h=Math.min(v,48);o.innerHTML='Salario mínimo proporcional para '+f(h)+' horas semanales: <b>$ '+f({monto}*h/48)+'</b> por mes (sobre $ '+f({monto})+' por 48 horas).'")
+        tit = f"Salario mínimo de {mes_txt} para jornada reducida"
+    else:
+        return ""
+    campo, js = cuerpo
+    return (f'<section class="calc-mes"><h2>{e(tit)}</h2><form class="form-calc" data-calc-mes>{campo}<button class="btn">Calcular</button></form>'
+            '<p class="res-grande" data-calc-out hidden></p></section>'
+            "<script>(function(){var fm=document.querySelector('[data-calc-mes]'),o=document.querySelector('[data-calc-out]');if(!fm)return;"
+            "var f=function(n){return n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})};"
+            "fm.addEventListener('submit',function(ev){ev.preventDefault();var v=parseFloat(String(fm.v.value).replace(/\\./g,'').replace(',','.'));"
+            f"if(!(v>0))return;{js};o.hidden=false}});}})();</script>")
+
+
 def pagina_mes(pref, slug_dato, tit, preg, mes, notas):
     t = next((x for x in TEMAS_RESP if x["slug"] == slug_dato), None)
     if not t:
@@ -2656,12 +2695,19 @@ def pagina_mes(pref, slug_dato, tit, preg, mes, notas):
     titulo = tit.format(mes=mes_txt)
     pregunta = preg.format(mes=mes_txt)
     otros = "".join(f'<li><a href="{pref}-{MESES[int(m2[5:]) - 1]}-{m2[:4]}.html">{MESES[int(m2[5:]) - 1].capitalize()} {m2[:4]}</a></li>' for m2 in _meses_paginas() if m2 != mes)
+    pm = _meses_paginas()
+    sig_m = next((m2 for m2 in pm if m2 > mes), None)
+    sig_txt = f"{MESES[int(sig_m[5:]) - 1]} {sig_m[:4]}" if sig_m else ""
+    prox_html = (f'<p class="dato-vigente">📅 <b>¿Y {e(sig_txt)}?</b> <a href="{pref}-{MESES[int(sig_m[5:]) - 1]}-{sig_m[:4]}.html">'
+                 f'{e(tit.format(mes=sig_txt).split(":")[0])} →</a></p>') if sig_m else ""
     caja = (f'<div class="resp-caja"><span class="resp-p">{e(pregunta)}</span><b class="resp-v">{e(valor or "Todavía no publicado")}</b>'
             f'<p><span class="nivel">{etiqueta}</span> {e(texto)}</p></div>')
     cuerpo = f"""<div class="grilla"><div class="nota-contenido"><p class="miga"><a href="datos-al-dia.html">Datos del día</a> / <a href="{t['slug']}.html">{e(t['titulo'])}</a></p>
 <h1>{e(titulo)}</h1>
 <p class="firma">Redacción Ramacontable · Actualizado {fecha_larga(datetime.date.today().isoformat())}</p>
 {caja}
+{prox_html}
+{calc_mes(pref, _monto_txt(valor) if valor and estado != "pendiente" else None, mes_txt)}
 <p><a class="btn" href="{t['slug']}.html">Ver el dato vigente hoy y su historial →</a></p>
 {texto_mes(pref, t, mes, valor)}
 {"" if pref in TRANSFORMA_MES else bloque_dato_mes(t, estado)}
@@ -2679,8 +2725,13 @@ def pagina_mes(pref, slug_dato, tit, preg, mes, notas):
     if mes < hoy_m or pref not in USO_DATO_MES or (not valor and not t.get("cuando")):
         PAGINAS_FINAS.add(f"{pref}-{MESES[int(mes[5:]) - 1]}-{mes[:4]}")
     v_tit = re.sub(r"^(Máxima|Mínima) ", lambda m: m.group(1).lower() + " ", valor or "")
-    return pagina(f"{titulo.split(':')[0] + ': ' + v_tit if valor else titulo} | Ramacontable", cuerpo, "datos-al-dia",
-                  f"{pregunta} {valor or ''} {texto}"[:300], f"{pref}-{MESES[int(mes[5:]) - 1]}-{mes[:4]}.html", ld,
+    tit_seo = f"{titulo.split(':')[0] + ': ' + v_tit if valor else titulo}"
+    desc_seo = f"{pregunta} {valor or ''} {texto}"[:300]
+    if pref in TIT_CTR and mes <= hoy_m:  # mes en curso (y pasados): título que invita a entrar, sin el número
+        tit_seo = TIT_CTR[pref][0].format(mes=mes_txt)
+        desc_seo = TIT_CTR[pref][1].format(mes=mes_txt, sig=sig_txt or "el mes que viene")
+    return pagina(f"{tit_seo} | Ramacontable", cuerpo, "datos-al-dia",
+                  desc_seo, f"{pref}-{MESES[int(mes[5:]) - 1]}-{mes[:4]}.html", ld,
                   [("Datos del día", "datos-al-dia.html"), (titulo, f"{pref}-{MESES[int(mes[5:]) - 1]}-{mes[:4]}.html")])
 
 
