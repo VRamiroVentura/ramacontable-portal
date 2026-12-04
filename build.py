@@ -2814,6 +2814,67 @@ def pagina_paritaria(c, mes, notas):
 DIAS_SEM = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 
 
+def _feriados_tabla_actual():
+    """Feriados del año en curso tal como figuran en paginas/feriados.html (ya con los traslados confirmados)."""
+    s = open(os.path.join(RAIZ, "paginas", "feriados.html"), encoding="utf-8").read()
+    return [{"fecha": f, "nombre": n, "tipo": t, "confirmado": True} for f, n, t in
+            re.findall(r'<tr data-f="([\d-]+)"><td>[^<]*</td><td>([^<]*)</td><td><span class="tipo-f[^"]*">([^<]*)</span>', s)]
+
+
+def _trasladar(x):
+    """Regla de la Ley 27.399 para los trasladables sin traslado confirmado: martes y miércoles → lunes anterior; jueves y viernes → lunes siguiente."""
+    if x.get("tipo") != "Trasladable" or x.get("confirmado"):
+        return dict(x, a_confirmar=False)
+    d = datetime.date.fromisoformat(x["fecha"])
+    wd = d.weekday()
+    if wd in (1, 2):
+        d -= datetime.timedelta(days=wd)
+    elif wd in (3, 4):
+        d += datetime.timedelta(days=7 - wd)
+    return dict(x, fecha=d.isoformat(), a_confirmar=True)
+
+
+def fines_largos(items):
+    """Bloques de 3 días o más seguidos sin trabajar (feriados + no laborables + sábados y domingos)."""
+    libres = {}
+    for x in map(_trasladar, items):
+        libres.setdefault(x["fecha"], []).append(x)
+    es_libre = lambda d: d.weekday() >= 5 or d.isoformat() in libres
+    out, vistos = [], set()
+    for f in sorted(libres):
+        d = datetime.date.fromisoformat(f)
+        ini, fin = d, d
+        while es_libre(ini - datetime.timedelta(days=1)):
+            ini -= datetime.timedelta(days=1)
+        while es_libre(fin + datetime.timedelta(days=1)):
+            fin += datetime.timedelta(days=1)
+        dias = (fin - ini).days + 1
+        if dias >= 3 and ini not in vistos:
+            vistos.add(ini)
+            xs = [x for k in sorted(libres) if ini.isoformat() <= k <= fin.isoformat() for x in libres[k]]
+            out.append({"ini": ini, "fin": fin, "dias": dias, "items": xs})
+    return out
+
+
+def _rango_txt(ini, fin):
+    a = f"{DIAS_SEM[ini.weekday()]} {ini.day}" + ("" if ini.month == fin.month else f" de {MESES[ini.month - 1]}")
+    return f"{a} al {DIAS_SEM[fin.weekday()]} {fin.day} de {MESES[fin.month - 1]}" + (f" de {fin.year}" if fin.year != ini.year else "")
+
+
+def lista_fines_largos(bloques):
+    lis = []
+    for b in bloques:
+        nombres = ", ".join(dict.fromkeys(re.sub(r"\s*\(se traslada[^)]*\)", "", x["nombre"]) for x in b["items"]))
+        notas = []
+        if any(x["tipo"] == "No laborable" for x in b["items"]):
+            notas.append("incluye un día no laborable: en el sector privado lo decide cada empleador")
+        if any(x.get("a_confirmar") for x in b["items"]):
+            notas.append("feriado trasladable: el traslado se confirma por decreto")
+        lis.append(f'<li><b>{_rango_txt(b["ini"], b["fin"]).capitalize()}</b> ({b["dias"]} días): {e(nombres)}'
+                   + (f' <small>({"; ".join(notas)})</small>' if notas else "") + "</li>")
+    return '<ul class="historial">' + "".join(lis) + "</ul>"
+
+
 def pagina_feriados_anio(ruta, notas):
     d = json.load(open(ruta, encoding="utf-8"))
     anio = d["anio"]
@@ -2824,27 +2885,36 @@ def pagina_feriados_anio(ruta, notas):
         return (f'<tr data-f="{x["fecha"]}"><td>{DIAS_SEM[f.weekday()].capitalize()} {f.day} de {MESES[f.month - 1]}</td><td>{e(x["nombre"])}</td>'
                 f'<td><span class="tipo-f {cls}">{e(x["tipo"])}</span></td></tr>')
     lista = sorted(d["feriados"], key=lambda x: x["fecha"])
+    largos = fines_largos(lista)
     prox = next((x for x in lista if x["fecha"] >= hoy), None)
     n_ina = sum(1 for x in lista if x["tipo"] == "Inamovible")
     fuentes = " · ".join(f'<a href="{e(f["url"])}" rel="nofollow noopener" target="_blank">{e(f["nombre"])}</a>' for f in d.get("fuente", []))
     qs = [{"p": f"¿Cuántos feriados hay en {anio}?", "r": f"El calendario {anio} tiene {n_ina} feriados inamovibles, {sum(1 for x in lista if x['tipo'] == 'Trasladable')} trasladables y {sum(1 for x in lista if x['tipo'] == 'No laborable')} días no laborables, sin contar los días con fines turísticos que fije el Gobierno."},
           {"p": f"¿Cuándo es Carnaval {anio}?", "r": "Carnaval " + str(anio) + ": " + " y ".join(f"{DIAS_SEM[datetime.date.fromisoformat(x['fecha']).weekday()]} {int(x['fecha'][8:])} de {MESES[int(x['fecha'][5:7]) - 1]}" for x in lista if x["nombre"] == "Carnaval") + "."},
+          {"p": f"¿Cuáles son los fines de semana largos de {anio}?",
+           "r": ("; ".join(f"{_rango_txt(b['ini'], b['fin'])} ({b['dias']} días)" for b in largos) + ". Los trasladables pueden moverse y los puentes turísticos se suman cuando se publican.") if largos else "Se publican cuando se confirman los feriados."},
+          {"p": f"¿El 24 y el 31 de diciembre de {anio} son feriados?",
+           "r": f"No. No figuran como feriados nacionales ni como días no laborables en el calendario de {anio}: son días hábiles, salvo que el empleador dé el día o el Gobierno lo declare después."},
+          {"p": "¿Cómo se paga trabajar un feriado?",
+           "r": "Doble: los mensualizados cobran su sueldo más un día a sueldo ÷ 25 y los jornalizados, dobles las horas trabajadas (Ley de Contrato de Trabajo, arts. 166 y 167). El día no laborable trabajado se paga como un día común."},
           {"p": "¿Qué pasa con los feriados trasladables?", "r": "Según la Ley 27.399, los feriados trasladables que caen martes o miércoles pasan al lunes anterior, y los que caen jueves o viernes pasan al lunes siguiente. El Gobierno confirma los traslados y los días no laborables con fines turísticos por decreto."}]
     cuerpo = f"""<div class="grilla"><article class="nota calc">
 <p class="ante">Calendario | Ley 27.399</p>
-<h1>Feriados {anio} en Argentina: calendario completo</h1>
+<h1>Feriados {anio} en Argentina: calendario y fines de semana largos</h1>
 <p class="firma">Redacción Ramacontable · Actualizado {fecha_larga(datetime.date.today().isoformat())}</p>
 {f'<div class="encorto"><b>Primer feriado de {anio}</b><p>{e(prox["nombre"])}: {DIAS_SEM[datetime.date.fromisoformat(prox["fecha"]).weekday()]} {int(prox["fecha"][8:])} de {MESES[int(prox["fecha"][5:7]) - 1]}.</p></div>' if prox else ''}
+{f'<h2>Fines de semana largos {anio}</h2>{lista_fines_largos(largos)}<p class="ayuda">Los trasladables se calculan con la regla de la Ley 27.399 hasta que el Gobierno confirme el traslado. Los días no laborables con fines turísticos (puentes) de {anio} se suman cuando se publiquen.</p>' if largos else ''}
 <div class="tabla"><table class="feriados"><thead><tr><th>Fecha</th><th>Feriado</th><th>Tipo</th></tr></thead><tbody>{''.join(fila(x) for x in lista)}</tbody></table></div>
 <p class="ayuda">Los feriados trasladables figuran en su fecha original: el Gobierno confirma por decreto a qué lunes se mueven y si habrá días no laborables con fines turísticos (puentes). Lo actualizamos apenas se publique.</p>
 {preguntas_html({"preguntas": qs})}
 <p class="fuente"><b>Fuente:</b> {fuentes}</p>
+<p><a class="btn" href="feriado-trabajado.html">Calculá cuánto te pagan por trabajar un feriado →</a></p>
 <p><a href="dias-habiles.html">Calculadora de días hábiles</a> · <a href="feriados.html">Feriados del año en curso</a></p>
 </article>{lateral(notas)}</div>"""
     ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q["p"], "acceptedAnswer": {"@type": "Answer", "text": q["r"]}} for q in qs]}, ensure_ascii=False) + "</script>"
-    return anio, pagina(f"Feriados {anio} en Argentina: calendario completo, inamovibles y trasladables | Ramacontable", cuerpo, "",
-                        f"Calendario de feriados {anio} en Argentina: inamovibles, trasladables, Carnaval, Semana Santa y días no laborables.",
+    return anio, pagina(f"Feriados {anio} en Argentina: calendario y fines de semana largos | Ramacontable", cuerpo, "",
+                        f"Feriados {anio} en Argentina: los {len(largos)} fines de semana largos, Carnaval, Semana Santa, inamovibles, trasladables y cómo se paga trabajar un feriado.",
                         f"feriados-{anio}.html", ld, [("Feriados", "feriados.html"), (f"Feriados {anio}", f"feriados-{anio}.html")])
 
 
@@ -3785,10 +3855,18 @@ def main():
             escribir(archivo, pagina(titulo + " | Ramacontable", f.read(), "", desc, archivo, herramienta_ld(titulo, desc, archivo),
                                      [("Calculadoras", "calculadoras.html"), (titulo.split(":")[0], archivo)]))
     for archivo, titulo, desc in [("calculadoras.html", "Calculadoras de sueldos y aguinaldo | Ramacontable", "Calculadoras gratuitas para liquidar sueldos: comercio, casas particulares y aguinaldo, con escalas vigentes."),
-                                  ("feriados.html", "Feriados 2026 Argentina: calendario completo y cómo se pagan | Ramacontable", "Calendario de feriados 2026 en Argentina: inamovibles, trasladables y días no laborables, y cómo se liquida trabajar un feriado.")]:
+                                  ("feriados.html", "Feriados 2026: fines de semana largos y cómo se pagan | Ramacontable", "Feriados 2026 en Argentina: los fines de semana largos que quedan (diciembre y enero), inamovibles, trasladables, días no laborables y cómo se paga trabajar un feriado.")]:
         with open(os.path.join(RAIZ, "paginas", archivo), encoding="utf-8") as f:
             cuerpo = f.read()
         if archivo == "feriados.html":
+            hoy_d = datetime.date.today()
+            todos = _feriados_tabla_actual()
+            for ruta_f in glob.glob(os.path.join(RAIZ, "feriados", "*.json")):
+                todos += json.load(open(ruta_f, encoding="utf-8")).get("feriados", [])
+            prox_l = [b for b in fines_largos(todos) if b["fin"] >= hoy_d][:4]
+            if prox_l:
+                cuerpo = cuerpo.replace('<div class="encorto" id="proximo">',
+                                        f'<h2>Próximos fines de semana largos</h2>{lista_fines_largos(prox_l)}<div class="encorto" id="proximo">', 1)
             extra = [x for fila in VENC for x in fila.get("feriados") or [] if f'data-f="{x["fecha"]}"' not in cuerpo]
             if extra:
                 filas = "".join(f'<tr data-f="{e(x["fecha"])}"><td>{int(x["fecha"][8:])}/{int(x["fecha"][5:7])}</td><td>{e(x["nombre"])}'
