@@ -4,13 +4,79 @@
  "cct": "CCT 660/13",
  "partes": "UECARA y cámaras de la construcción",
  "descripcion": "Comprende al personal administrativo, técnico y de supervisión de empresas constructoras.",
- "escala": null,
- "novedades": [],
+ "escala": {
+  "periodo": "Septiembre a noviembre 2026",
+  "vigencia": "Acuerdo del 22/9/2026 · Zona II (CABA, Buenos Aires, Santa Fe, Mendoza, San Juan y San Luis)",
+  "tabla": [
+   [
+    "Categoría (Zona II)",
+    "Sep 2026",
+    "Oct 2026",
+    "Nov 2026"
+   ],
+   [
+    "Capataz de obra (1ra)",
+    "2.231.055",
+    "2.271.214",
+    "2.309.825"
+   ],
+   [
+    "Analista administrativo",
+    "1.756.682",
+    "1.788.302",
+    "1.818.703"
+   ],
+   [
+    "Auxiliar administrativo",
+    "1.624.878",
+    "1.654.125",
+    "1.682.245"
+   ],
+   [
+    "Ayudante administrativo",
+    "1.486.936",
+    "1.513.701",
+    "1.539.434"
+   ],
+   [
+    "Analista técnico",
+    "1.921.118",
+    "1.955.698",
+    "1.988.945"
+   ],
+   [
+    "Analista de sistemas",
+    "1.921.659",
+    "1.956.249",
+    "1.989.505"
+   ],
+   [
+    "Maestranza 1ra",
+    "1.039.895",
+    "1.058.613",
+    "1.076.609"
+   ]
+  ],
+  "aclaraciones": "Aumentos acumulativos de 1,9% (septiembre), 1,8% (octubre) y 1,7% (noviembre), que absorben aumentos voluntarios dados desde agosto. Adicionales de noviembre: antigüedad $ 14.332 por año, fallo de caja $ 75.725, título nivel A $ 78.417, B $ 66.873 y C $ 53.558. Para diciembre quedó una comisión de seguimiento. Valores tomados de Calcular Sueldo sobre el acta: confirmalos con el acta antes de liquidar."
+ },
+ "novedades": [
+  {
+   "h": "Acuerdo septiembre – noviembre 2026"
+  },
+  {
+   "p": "UECARA, CAMARCO y FAEC acordaron el 22 de septiembre de 2026 aumentos acumulativos de 1,9%, 1,8% y 1,7% para septiembre, octubre y noviembre. Para diciembre todavía no hay escala: lo define una comisión de seguimiento."
+  }
+ ],
  "calculo": [],
  "nr": [],
  "recibo": [],
  "preguntas": [],
- "historial": [],
+ "historial": [
+  {
+   "periodo": "Septiembre a noviembre 2026",
+   "fecha": "2026-12-04"
+  }
+ ],
  "buscar_portal": "uecara 660/13 escala salarial",
  "oficial": [
   "https://uecara.org.ar/salarios/"
@@ -19,5 +85,7 @@
   "paritaria",
   "acuerdo",
   "escala"
- ]
+ ],
+ "fuente": "Acta UECARA – CAMARCO – FAEC del 22/9/2026 (CCT 660/13). Valores publicados por Calcular Sueldo (23/9 y 10/11/2026).",
+ "actualizado": "2026-12-04"
 }

@@ -4,12 +4,48 @@
  "cct": "CCT 18/75",
  "partes": "La Bancaria y cámaras de bancos",
  "descripcion": "Comprende al personal de entidades financieras y bancos.",
- "escala": null,
- "novedades": [],
+ "escala": {
+  "periodo": "Octubre 2026",
+  "vigencia": "Salario de octubre 2026 (se cobra en noviembre)",
+  "tabla": [
+   [
+    "Concepto",
+    "Octubre 2026"
+   ],
+   [
+    "Salario inicial de convenio",
+    "2.608.320,16"
+   ],
+   [
+    "Participación en las ganancias (ROE)",
+    "75.398,39"
+   ],
+   [
+    "Sueldo inicial total",
+    "2.683.718,55"
+   ]
+  ],
+  "aclaraciones": "El salario bancario se actualiza todos los meses por la inflación (IPC del INDEC): el de noviembre se conoce después del dato de inflación de noviembre, a mediados de diciembre. De enero a octubre de 2026 el aumento acumulado fue del 26,3% sobre diciembre de 2025."
+ },
+ "novedades": [
+  {
+   "h": "Actualización mensual por inflación"
+  },
+  {
+   "p": "La Asociación Bancaria y las cámaras actualizan los salarios todos los meses según el IPC. El salario inicial de octubre 2026 quedó en $ 2.608.320,16, más $ 75.398,39 de participación en las ganancias: $ 2.683.718,55 en total."
+  }
+ ],
  "calculo": [],
  "nr": [],
  "recibo": [],
  "preguntas": [],
- "historial": [],
- "buscar_portal": "bancarios escala salarial"
+ "historial": [
+  {
+   "periodo": "Octubre 2026",
+   "fecha": "2026-12-04"
+  }
+ ],
+ "buscar_portal": "bancarios escala salarial",
+ "fuente": "Asociación Bancaria (CCT 18/75). Valores publicados por Econoblog (17/11/2026), La Capital y Conclusión (16/11/2026), coincidentes.",
+ "actualizado": "2026-12-04"
 }

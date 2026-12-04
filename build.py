@@ -373,7 +373,9 @@ def cargar_convenios():
                     print(f"Aviso: la escala de {c['slug']} en la base tiene importes imposibles; se usa la del repo.")
                 hoy_ym = (datetime.date.today().year, datetime.date.today().month)
                 futura = _ini_escala(c.get("escala")) > hoy_ym and _ini_escala(loc.get("escala")) <= hoy_ym <= _fin_escala(loc.get("escala"))
-                corta = _fin_escala(loc.get("escala")) == _fin_escala(c.get("escala")) and len((loc.get("escala") or {}).get("tabla") or []) >= 2 * len((c.get("escala") or {}).get("tabla") or [])
+                mismo_fin = _fin_escala(loc.get("escala")) == _fin_escala(c.get("escala"))
+                corta = mismo_fin and (len((loc.get("escala") or {}).get("tabla") or []) >= 2 * len((c.get("escala") or {}).get("tabla") or [])
+                                       or str(loc.get("actualizado") or "") > str(c.get("actualizado") or "")[:10])  # mismo período: gana la cargada más nueva
                 if _escala_ok(loc.get("escala")) and (not creible or futura or corta or _fin_escala(loc["escala"]) > _fin_escala(c.get("escala"))):
                     c = dict(c, escala=loc["escala"], historial=c.get("historial") or loc.get("historial") or [],
                              actualizado=loc.get("actualizado") or c.get("actualizado"), fuente=loc.get("fuente") or c.get("fuente"))
@@ -509,6 +511,9 @@ def resumen_escala(c, notas):
     rem = [i for i in range(1, len(cab)) if "no rem" not in cab[i].lower() and "nr" != cab[i].lower().strip()]
     meses = [(i, _mes_col(cab[i])) for i in rem if _mes_col(cab[i])]
     col = next((i for i in rem if (hoy.year, hoy.month) in _meses_col(cab[i])), None)
+    if col is None:  # el mes actual no tiene columna: la del último mes ya pasado (UOCRA en diciembre → noviembre)
+        pasados = [(ym, i) for i, ym in meses if ym <= (hoy.year, hoy.month) and any(_imp(f[i]) for f in filas if len(f) > i)]
+        col = max(pasados)[1] if pasados else None
     if col is None:
         col = next((i for i in rem if any(_imp(f[i]) for f in filas if len(f) > i)), None)
     if col is None:

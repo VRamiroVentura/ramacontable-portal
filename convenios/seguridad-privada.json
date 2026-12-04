@@ -4,12 +4,112 @@
  "cct": "CCT 507/07",
  "partes": "UPSRA y CAESI",
  "descripcion": "Comprende al personal de empresas de vigilancia y seguridad privada.",
- "escala": null,
- "novedades": [],
+ "escala": {
+  "periodo": "Diciembre 2026",
+  "vigencia": "Desde el 1 de diciembre de 2026 (Anexo X, acuerdo julio – diciembre 2026)",
+  "tabla": [
+   [
+    "Categoría",
+    "Básico",
+    "Presentismo",
+    "Viáticos",
+    "Suma no remunerativa",
+    "Total"
+   ],
+   [
+    "Vigilador general",
+    "1.085.000",
+    "180.000",
+    "545.000",
+    "120.000",
+    "1.930.000"
+   ],
+   [
+    "Vigilador bombero",
+    "1.159.500",
+    "195.100",
+    "545.000",
+    "120.000",
+    "2.019.600"
+   ],
+   [
+    "Administrativo",
+    "1.194.000",
+    "203.000",
+    "545.000",
+    "120.000",
+    "2.062.000"
+   ],
+   [
+    "Vigilador principal",
+    "1.232.300",
+    "210.700",
+    "545.000",
+    "120.000",
+    "2.108.000"
+   ],
+   [
+    "Verificación de eventos",
+    "1.159.500",
+    "195.100",
+    "545.000",
+    "120.000",
+    "2.019.600"
+   ],
+   [
+    "Operador de monitoreo",
+    "1.159.500",
+    "195.100",
+    "545.000",
+    "120.000",
+    "2.019.600"
+   ],
+   [
+    "Guía técnico",
+    "1.193.900",
+    "203.000",
+    "545.000",
+    "120.000",
+    "2.061.900"
+   ],
+   [
+    "Instalador de sistemas electrónicos",
+    "1.232.300",
+    "210.700",
+    "545.000",
+    "120.000",
+    "2.108.000"
+   ],
+   [
+    "Controlador de admisión y permanencia",
+    "1.085.000",
+    "180.000",
+    "545.000",
+    "120.000",
+    "1.930.000"
+   ]
+  ],
+  "aclaraciones": "Viático: $ 21.800 por día trabajado, sobre 25 días. Adicional aeroportuario $ 147.000 y adicional Neuquén $ 83.600 en diciembre. Adicional vacacional: $ 21.800 por día gozado, hasta 21 días. La suma no remunerativa de $ 120.000 se incorpora al básico desde el 1/1/2027. Aporte solidario del 2% sobre el básico hasta el 31/12/2026."
+ },
+ "novedades": [
+  {
+   "h": "Escala de diciembre 2026"
+  },
+  {
+   "p": "Con el último tramo del acuerdo julio – diciembre 2026 (Disposición 897/2026), el vigilador general cobra en diciembre $ 1.085.000 de básico, $ 180.000 de presentismo, $ 545.000 de viáticos y $ 120.000 no remunerativos: $ 1.930.000 en total. Desde enero la suma no remunerativa pasa al básico."
+  }
+ ],
  "calculo": [],
  "nr": [],
  "recibo": [],
  "preguntas": [],
- "historial": [],
- "buscar_portal": "seguridad privada escala salarial"
+ "historial": [
+  {
+   "periodo": "Julio a diciembre 2026",
+   "fecha": "2026-12-04"
+  }
+ ],
+ "buscar_portal": "seguridad privada escala salarial",
+ "fuente": "UPSRA – CAESI, Anexo X del CCT 507/07 (Disposición DNRYRT 897/2026 del 17/7/2026). Valores publicados por iProfesional y Perfil (1/12/2026), coincidentes.",
+ "actualizado": "2026-12-04"
 }

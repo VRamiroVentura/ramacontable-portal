@@ -4,12 +4,107 @@
  "cct": "CCT 244/94",
  "partes": "FTIA y cámaras de la industria de la alimentación",
  "descripcion": "Comprende al personal de la industria de la alimentación.",
- "escala": null,
- "novedades": [],
+ "escala": {
+  "periodo": "Noviembre y diciembre 2026",
+  "vigencia": "Acuerdo del 22/10/2026 (septiembre a diciembre 2026)",
+  "tabla": [
+   [
+    "Categoría (elaboración, envasamiento y varios)",
+    "Nov 2026",
+    "Dic 2026"
+   ],
+   [
+    "Operario (por hora)",
+    "7.303",
+    "7.840"
+   ],
+   [
+    "Operario general (por hora)",
+    "7.589",
+    "8.147,03"
+   ],
+   [
+    "Operario calificado (por hora)",
+    "7.865,01",
+    "8.443,34"
+   ],
+   [
+    "Medio oficial (por hora)",
+    "8.226,25",
+    "8.831,15"
+   ],
+   [
+    "Oficial (por hora)",
+    "8.971,05",
+    "9.630,71"
+   ],
+   [
+    "Oficial general (por hora)",
+    "9.505,26",
+    "10.204,20"
+   ],
+   [
+    "Oficial calificado (por hora)",
+    "9.948,58",
+    "10.680,12"
+   ],
+   [
+    "Administrativo categoría I",
+    "1.461.925,84",
+    "1.569.424,17"
+   ],
+   [
+    "Administrativo categoría II",
+    "1.545.443,08",
+    "1.659.082,60"
+   ],
+   [
+    "Administrativo categoría III",
+    "1.689.069,17",
+    "1.813.269,80"
+   ],
+   [
+    "Administrativo categoría IV",
+    "1.839.874,55",
+    "1.975.164,21"
+   ],
+   [
+    "Administrativo categoría V",
+    "1.930.362,80",
+    "2.072.306,24"
+   ],
+   [
+    "Administrativo categoría VI",
+    "2.103.794,29",
+    "2.258.490,50"
+   ],
+   [
+    "Segundo jefe de sección",
+    "2.435.570,53",
+    "2.614.662,90"
+   ]
+  ],
+  "aclaraciones": "Noviembre mantiene los básicos de octubre. Suma extraordinaria no remunerativa de $ 150.000 para el operario, en dos cuotas (octubre y noviembre; la segunda, $ 75.000), proporcional en las demás categorías y en jornada reducida; sobre ella solo corresponde la contribución patronal a la obra social. Desde diciembre rige la escala nueva, sin cuota extraordinaria. Valores tomados de iProfesional (5/11/2026): confirmalos con el acta antes de liquidar."
+ },
+ "novedades": [
+  {
+   "h": "Acuerdo septiembre – diciembre 2026"
+  },
+  {
+   "p": "La FTIA y la FIPAA acordaron el 22 de octubre de 2026 una suma extraordinaria de $ 150.000 en dos cuotas (octubre y noviembre) y una escala nueva desde diciembre: el operario pasa de $ 7.303 a $ 7.840 la hora. Las partes vuelven a reunirse en diciembre."
+  }
+ ],
  "calculo": [],
  "nr": [],
  "recibo": [],
  "preguntas": [],
- "historial": [],
- "buscar_portal": "alimentacion cct 244/94 escala salarial"
+ "historial": [
+  {
+   "periodo": "Septiembre a diciembre 2026",
+   "fecha": "2026-12-04"
+  }
+ ],
+ "buscar_portal": "alimentacion cct 244/94 escala salarial",
+ "fuente": "Acuerdo FTIA – FIPAA del 22/10/2026 (CCT 244/94). Valores publicados por iProfesional (5/11/2026).",
+ "actualizado": "2026-12-04"
 }

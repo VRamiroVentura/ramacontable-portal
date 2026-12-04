@@ -4,13 +4,67 @@
  "cct": "CCT 76/75",
  "partes": "UOCRA y cámaras de la construcción",
  "descripcion": "Trabajadores de la industria de la construcción: oficiales especializados, oficiales, medio oficiales, ayudantes y serenos, con valores por hora según zona.",
- "escala": null,
- "novedades": [],
+ "escala": {
+  "periodo": "Septiembre a noviembre 2026",
+  "vigencia": "Acuerdo del 21/9/2026 (rige hasta el 30/11/2026)",
+  "tabla": [
+   [
+    "Categoría (Zona A)",
+    "Sep 2026",
+    "Oct 2026",
+    "Nov 2026"
+   ],
+   [
+    "Oficial especializado (por hora)",
+    "7.561",
+    "7.697",
+    "7.828"
+   ],
+   [
+    "Oficial (por hora)",
+    "6.468",
+    "6.585",
+    "6.697"
+   ],
+   [
+    "Medio oficial (por hora)",
+    "5.977",
+    "6.085",
+    "6.188"
+   ],
+   [
+    "Ayudante (por hora)",
+    "5.502",
+    "5.601",
+    "5.696"
+   ],
+   [
+    "Sereno (mensual)",
+    "999.495",
+    "1.017.485",
+    "1.034.783"
+   ]
+  ],
+  "aclaraciones": "Valores de Zona A. Aumentos acumulativos de 1,9% en septiembre, 1,8% en octubre y 1,7% en noviembre; en este tramo no hay suma no remunerativa. Las otras zonas suman un adicional sobre el básico (en noviembre, oficial especializado: Zona B $ 8.689, Zona C $ 12.018, Zona C Austral $ 15.657). Los no afiliados aportan una cuota solidaria del 2%. Para diciembre todavía no hay acuerdo nuevo: hasta que se firme, rige el valor de noviembre."
+ },
+ "novedades": [
+  {
+   "h": "Acuerdo septiembre – noviembre 2026"
+  },
+  {
+   "p": "La UOCRA y las cámaras firmaron el 21 de septiembre de 2026 subas acumulativas de 1,9% (septiembre), 1,8% (octubre) y 1,7% (noviembre) sobre los valores hora. El acuerdo rige hasta el 30 de noviembre; para diciembre no hay acuerdo nuevo publicado."
+  }
+ ],
  "calculo": [],
  "nr": [],
  "recibo": [],
  "preguntas": [],
- "historial": [],
+ "historial": [
+  {
+   "periodo": "Septiembre a noviembre 2026",
+   "fecha": "2026-12-04"
+  }
+ ],
  "oficial": [
   "https://www.uocra.org/pdf/f03639_acuerdo_76.75y577.10-21.09.2026.pdf",
   "https://www.uocra.org/?s=nuevas-escalas-salariales&lang=1"
@@ -20,5 +74,7 @@
   "76.75",
   "escala"
  ],
- "buscar_portal": "construcción  escala salarial"
+ "buscar_portal": "construcción  escala salarial",
+ "fuente": "Acuerdo UOCRA – CAMARCO del 21/9/2026. Valores publicados por iProfesional (27/11/2026), Calcular Sueldo y CAEDE, coincidentes.",
+ "actualizado": "2026-12-04"
 }

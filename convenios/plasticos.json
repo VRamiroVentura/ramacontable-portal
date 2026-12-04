@@ -4,12 +4,122 @@
  "cct": "CCT 797/22",
  "partes": "UOYEP y CAIP",
  "descripcion": "Comprende al personal de la industria del plástico.",
- "escala": null,
- "novedades": [],
+ "escala": {
+  "periodo": "Noviembre 2026",
+  "vigencia": "Acuerdo septiembre 2026 – febrero 2027 (no homologado al 21/9/2026)",
+  "tabla": [
+   [
+    "Categoría",
+    "Básico nov 2026",
+    "Suma no remunerativa nov 2026"
+   ],
+   [
+    "Operario (por hora)",
+    "6.975,91",
+    "105.000"
+   ],
+   [
+    "Auxiliar (por hora)",
+    "7.521,99",
+    "105.000"
+   ],
+   [
+    "Operador (por hora)",
+    "8.094,56",
+    "105.000"
+   ],
+   [
+    "Operador calificado (por hora)",
+    "8.456,67",
+    "105.000"
+   ],
+   [
+    "Operador especializado (por hora)",
+    "8.810,34",
+    "105.000"
+   ],
+   [
+    "Medio oficial de mantenimiento (por hora)",
+    "9.106,82",
+    "105.000"
+   ],
+   [
+    "Oficial especializado (por hora)",
+    "9.778,24",
+    "105.000"
+   ],
+   [
+    "Oficial de mantenimiento (por hora)",
+    "9.780,45",
+    "105.000"
+   ],
+   [
+    "Mensualizado nivel 1",
+    "1.395.539",
+    "105.000"
+   ],
+   [
+    "Mensualizado nivel 2",
+    "1.416.894",
+    "105.000"
+   ],
+   [
+    "Mensualizado nivel 3",
+    "1.496.350",
+    "105.000"
+   ],
+   [
+    "Mensualizado nivel 4",
+    "1.556.756",
+    "105.000"
+   ],
+   [
+    "Mensualizado nivel 5",
+    "1.711.933",
+    "105.000"
+   ],
+   [
+    "Capataz (mensual)",
+    "1.747.685",
+    "105.000"
+   ],
+   [
+    "Chofer (mensual)",
+    "1.568.778",
+    "105.000"
+   ],
+   [
+    "Ayudante de chofer (mensual)",
+    "1.412.685",
+    "105.000"
+   ],
+   [
+    "Conductor de autoelevador (mensual)",
+    "1.751.815",
+    "105.000"
+   ]
+  ],
+  "aclaraciones": "Suma no remunerativa del acuerdo: $ 90.000 en septiembre y octubre, $ 105.000 en noviembre, $ 110.000 en diciembre y $ 120.000 en enero 2027. Los básicos suben 1,6% en diciembre y 1,5% en enero; en febrero 2027 hay una suba del 5,76% que absorbe las sumas fijas. Los valores de noviembre de las cuatro primeras categorías de producción coinciden en dos fuentes; el resto, en Calcular Sueldo."
+ },
+ "novedades": [
+  {
+   "h": "Acuerdo septiembre 2026 – febrero 2027"
+  },
+  {
+   "p": "UOYEP y CAIP acordaron sumas no remunerativas crecientes ($ 105.000 en noviembre y $ 110.000 en diciembre) y subas del 1,6% en diciembre y 1,5% en enero sobre los básicos. En febrero de 2027 una suba del 5,76% absorbe las sumas fijas."
+  }
+ ],
  "calculo": [],
  "nr": [],
  "recibo": [],
  "preguntas": [],
- "historial": [],
- "buscar_portal": "plasticos 797/22 escala salarial"
+ "historial": [
+  {
+   "periodo": "Septiembre 2026 a febrero 2027",
+   "fecha": "2026-12-04"
+  }
+ ],
+ "buscar_portal": "plasticos 797/22 escala salarial",
+ "fuente": "Acuerdo UOYEP – CAIP (CCT 797/22). Valores publicados por Calcular Sueldo (22/9 y 24/11/2026) y Perfil.",
+ "actualizado": "2026-12-04"
 }
