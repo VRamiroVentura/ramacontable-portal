@@ -571,10 +571,19 @@
   async function estadisticas() {
     const caja = $('#admin-estadisticas'); if (!caja || !esAdmin) return;
     const desde = diaAR(29);
-    const [v, o] = await Promise.all([
-      sb.from('visitas').select('dia,ruta,vistas,visitantes').gte('dia', desde).limit(10000),
-      sb.from('visitas_origen').select('dia,origen,n').gte('dia', desde).limit(5000)]);
-    const filas = v.data || [], orig = o.data || [];
+    // Supabase devuelve como máximo 1000 filas por pedido: se trae todo de a 1000, de lo más nuevo a lo más viejo
+    // (antes, con más de 1000 filas en 30 días, quedaban afuera las de hoy y el panel marcaba 0)
+    const todo = async (tabla, campos) => {
+      let out = [];
+      for (let i = 0; i < 20000; i += 1000) {
+        const r = await sb.from(tabla).select(campos).gte('dia', desde).order('dia', { ascending: false }).range(i, i + 999);
+        const d = r.data || [];
+        out = out.concat(d);
+        if (d.length < 1000) break;
+      }
+      return out;
+    };
+    const [filas, orig] = await Promise.all([todo('visitas', 'dia,ruta,vistas,visitantes'), todo('visitas_origen', 'dia,origen,n')]);
     const hoy = diaAR(0), hace7 = diaAR(6);
     const suma = (lista, campo, f = () => true) => lista.filter(f).reduce((s, x) => s + x[campo], 0);
     const porDia = {}; filas.forEach(x => { porDia[x.dia] = (porDia[x.dia] || 0) + x.vistas; });
