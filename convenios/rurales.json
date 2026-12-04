@@ -4,12 +4,103 @@
  "cct": "Ley 26.727",
  "partes": "Comisión Nacional de Trabajo Agrario (CNTA)",
  "descripcion": "Comprende a trabajadores agrarios del Régimen de Trabajo Agrario; las remuneraciones las fija la CNTA.",
- "escala": null,
- "novedades": [],
+ "escala": {
+  "periodo": "Octubre 2026 a julio 2027",
+  "vigencia": "Desde el 1 de octubre de 2026 (último tramo del acuerdo; rige hasta el 31/7/2027)",
+  "tabla": [
+   [
+    "Categoría",
+    "Básico mensual desde oct 2026",
+    "Suma no remunerativa mensual"
+   ],
+   [
+    "Peón general",
+    "1.235.833,53",
+    "12.465,00"
+   ],
+   [
+    "Peón único / ayudante de especializado",
+    "1.267.286,73",
+    "12.782,25"
+   ],
+   [
+    "Peones de arroz, haras y cabañas",
+    "1.269.906,69",
+    "12.808,67"
+   ],
+   [
+    "Ovejero",
+    "1.280.012,44",
+    "12.910,60"
+   ],
+   [
+    "Especializados (albañil, apicultor, carnicero, carpintero, cocinero, domador, herrero, jardinero, mecánico, panadero, quintero y otros)",
+    "1.315.590,52",
+    "13.269,45"
+   ],
+   [
+    "Ordeñador en explotaciones tamberas",
+    "1.323.953,65",
+    "13.353,81"
+   ],
+   [
+    "Puestero",
+    "1.357.795,04",
+    "13.695,14"
+   ],
+   [
+    "Ordeñador que además es carrero",
+    "1.363.083,96",
+    "13.748,49"
+   ],
+   [
+    "Conductor tractorista y maquinista de cosechadoras y agrícolas",
+    "1.371.311,17",
+    "13.831,47"
+   ],
+   [
+    "Mecánico tractorista",
+    "1.439.808,93",
+    "14.522,36"
+   ],
+   [
+    "Capataz",
+    "1.493.036,48",
+    "15.059,23"
+   ],
+   [
+    "Encargado",
+    "1.572.503,85",
+    "15.860,76"
+   ]
+  ],
+  "aclaraciones": "Régimen general del Trabajo Agrario (Ley 26.727). Jornal del peón general: $ 54.368,02 + $ 548,37 no remunerativos. Cosecha exclusiva de granos y oleaginosas: $ 1.892.406,17 + $ 19.087,40 no remunerativos por mes (jornal $ 83.365,17 + $ 840,85). La suma no remunerativa equivale a cerca del 1% del básico de cada categoría. Antigüedad: 1% del básico por año hasta 10 años y 1,5% por año si supera los 10. Adicional del 20% en Chubut, Santa Cruz, Tierra del Fuego, Antártida e Islas del Atlántico Sur. Los no afiliados pagan una cuota de solidaridad del 2%. Porcinos, fitosanitarios, olivícolas, cáñamo y riego presurizado tienen escalas propias."
+ },
+ "novedades": [
+  {
+   "h": "Acuerdo julio 2026 – julio 2027"
+  },
+  {
+   "p": "La UATRE y las entidades del campo (SRA, CRA, Coninagro y CAME) firmaron el 30 de julio de 2026 en la Comisión Nacional de Trabajo Agrario un acuerdo con aumentos escalonados entre julio y octubre de 2026. La Secretaría de Trabajo lo homologó con la Disposición 1120/2026."
+  },
+  {
+   "p": "Desde el 1 de octubre rige el último tramo: el peón general cobra $ 1.235.833,53 de básico más $ 12.465 no remunerativos. Esos valores se mantienen en noviembre y diciembre, y el acuerdo de la escala general rige hasta el 31 de julio de 2027."
+  },
+  {
+   "p": "El aguinaldo de diciembre es el 50% de la mayor remuneración mensual remunerativa del semestre: para el peón general, $ 617.916,77."
+  }
+ ],
  "calculo": [],
  "nr": [],
  "recibo": [],
  "preguntas": [],
- "historial": [],
- "buscar_portal": "uatre trabajadores rurales escala salarial"
+ "historial": [
+  {
+   "periodo": "Julio a octubre 2026 (acuerdo CNTA 30/7/2026)",
+   "fecha": "2026-12-04"
+  }
+ ],
+ "buscar_portal": "uatre trabajadores rurales escala salarial",
+ "actualizado": "2026-12-04",
+ "fuente": "Acta CNTA del 30/7/2026 (UATRE, SRA, CRA, Coninagro y CAME) homologada por Disposición 1120/2026 de la Secretaría de Trabajo. Valores publicados por iProfesional (13/11 y 3/12/2026), Calcular Sueldo y Asistente Laboral Argentino."
 }
