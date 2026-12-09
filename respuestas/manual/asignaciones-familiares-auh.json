@@ -1,0 +1,64 @@
+{
+ "slug": "asignaciones-familiares-auh",
+ "titulo": "Asignaciones familiares y AUH",
+ "revisado": "2026-12-09T12:00:00-03:00",
+ "cambiado": "2026-12-01",
+ "fuentes": [
+  {
+   "nombre": "Ámbito",
+   "url": "https://www.ambito.com/informacion-general/auh-diciembre-2026-que-no-cobra-aguinaldo-y-cuanto-paga-el-refuerzo-la-tarjeta-alimentar-n6352257"
+  },
+  {
+   "nombre": "Canal26",
+   "url": "https://www.canal26.com/general/2026/12/08/anses-confirmo-quienes-cobran-del-9-al-11-de-diciembre-el-calendario-de-pagos-para-jubilados-auh-y-suaf/"
+  },
+  {
+   "nombre": "ANSES",
+   "url": "https://www.anses.gob.ar/hijos/asignacion-universal-por-hijo"
+  }
+ ],
+ "historial": [
+  {
+   "fecha": "2026-12-01",
+   "valor": "AUH $ 163.075 por hijo",
+   "norma": "Movilidad de diciembre 2026 (+2,17%)"
+  }
+ ],
+ "datos": {
+  "valor": "AUH $ 163.075 por hijo",
+  "monto": 163075,
+  "mes_vigente": "2026-12",
+  "norma": "Movilidad de diciembre 2026 (+2,17%)",
+  "respuesta": "En diciembre de 2026 la AUH es de $ 163.075 por hijo (aumento de 2,17%): se cobra el 80% por mes ($ 130.460) y el 20% restante ($ 32.615) se retiene hasta presentar la libreta, que vence el 31 de diciembre de 2026. Por hijo con discapacidad: $ 530.982. La AUH no cobra aguinaldo.",
+  "tabla": [
+   [
+    "Concepto",
+    "Importe"
+   ],
+   [
+    "AUH por hijo (bruto)",
+    "$ 163.075"
+   ],
+   [
+    "Se cobra por mes (80%)",
+    "$ 130.460"
+   ],
+   [
+    "Retención anual (20%)",
+    "$ 32.615"
+   ],
+   [
+    "AUH por hijo con discapacidad",
+    "$ 530.982"
+   ],
+   [
+    "AUH por hijo, zona 1 (Neuquén y Río Negro)",
+    "$ 211.998"
+   ]
+  ],
+  "estructurado": {
+   "auh": 163075,
+   "hijo_primer_tramo": null
+  }
+ }
+}

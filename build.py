@@ -1279,6 +1279,14 @@ def cargar_respuestas():
     for archivo in glob.glob(os.path.join(RAIZ, "respuestas", "inicial", "*.json")) + glob.glob(os.path.join(RAIZ, "respuestas", "prueba-*.json")):
         r = json.load(open(archivo, encoding="utf-8"))
         RESP.setdefault(r["slug"], r)
+    # respuestas/manual: dato verificado a mano cuando la fábrica se atrasa (p. ej. AUH de diciembre). Solo pisa si es de un mes más nuevo
+    for archivo in glob.glob(os.path.join(RAIZ, "respuestas", "manual", "*.json")):
+        r = json.load(open(archivo, encoding="utf-8"))
+        prev = RESP.get(r["slug"]) or {}
+        if str((r.get("datos") or {}).get("mes_vigente") or "") > str((prev.get("datos") or {}).get("mes_vigente") or ""):
+            hist = [h for h in (prev.get("historial") or []) if h.get("valor") != r["datos"].get("valor")]
+            RESP[r["slug"]] = dict(prev, **{k: v for k, v in r.items() if k != "historial"}, historial=(r.get("historial") or []) + hist)
+            print(f"Dato manual aplicado: {r['slug']} ({r['datos'].get('mes_vigente')})")
 
 
 def _fecha_hora(iso):
