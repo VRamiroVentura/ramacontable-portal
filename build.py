@@ -1055,9 +1055,7 @@ SEO_PRUEBA = {  # la página del dato va sin mes (la búsqueda con mes la toma l
                                  "Base imponible máxima y mínima vigente para aportes y contribuciones: desde cuándo rige, la norma, la evolución mes a mes y qué meses ya se conocen."),
     "salario-minimo-vital-y-movil": ("Salario mínimo vital y móvil hoy: por mes, por hora y cronograma",
                                      "Cuánto es el salario mínimo vital y móvil vigente, el valor por hora y el cronograma mes a mes que fijó la resolución, con la evolución de los últimos aumentos."),
-    "ffep-fondo-enfermedades-profesionales": ("FFEP hoy: importe por trabajador, qué es y cómo vino cambiando",
-                                              "Cuánto es el FFEP (Fondo Fiduciario de Enfermedades Profesionales) vigente: importe por trabajador, desde qué período se aplica, la norma y su evolución."),
-}
+}  # FFEP salió de la prueba el 9/12: sin el número pasó de 7 clics a 0 y de posición 5,5 a 8,3 (vuelve al título con el valor)
 
 
 def _titulo_seo(*opciones, largo=65):
@@ -2711,8 +2709,17 @@ def pagina_mes(pref, slug_dato, tit, preg, mes, notas):
     pm = _meses_paginas()
     sig_m = next((m2 for m2 in pm if m2 > mes), None)
     sig_txt = f"{MESES[int(sig_m[5:]) - 1]} {sig_m[:4]}" if sig_m else ""
-    prox_html = (f'<p class="dato-vigente">📅 <b>¿Y {e(sig_txt)}?</b> <a href="{pref}-{MESES[int(sig_m[5:]) - 1]}-{sig_m[:4]}.html">'
-                 f'{e(tit.format(mes=sig_txt).split(":")[0])} →</a></p>') if sig_m else ""
+    hoy_m2 = datetime.date.today().strftime("%Y-%m")
+    if sig_m and mes < hoy_m2:
+        act = next((m2 for m2 in pm if m2 == hoy_m2), sig_m)
+        act_txt = f"{MESES[int(act[5:]) - 1]} {act[:4]}"
+        v_act = valor_de_mes(t, act)[0]
+        prox_html = (f'<p class="dato-vigente">📅 <b>Este es el valor de {e(mes_txt)}</b> (sirve para liquidar y declarar ese mes). '
+                     f'El de hoy: <a href="{pref}-{MESES[int(act[5:]) - 1]}-{act[:4]}.html">{e(tit.format(mes=act_txt).split(":")[0])}'
+                     f'{": " + e(v_act) if v_act else ""} →</a></p>')
+    else:
+        prox_html = (f'<p class="dato-vigente">📅 <b>¿Y {e(sig_txt)}?</b> <a href="{pref}-{MESES[int(sig_m[5:]) - 1]}-{sig_m[:4]}.html">'
+                     f'{e(tit.format(mes=sig_txt).split(":")[0])} →</a></p>') if sig_m else ""
     caja = (f'<div class="resp-caja"><span class="resp-p">{e(pregunta)}</span><b class="resp-v">{e(valor or "Todavía no publicado")}</b>'
             f'<p><span class="nivel">{etiqueta}</span> {e(texto)}</p></div>')
     cuerpo = f"""<div class="grilla"><div class="nota-contenido"><p class="miga"><a href="datos-al-dia.html">Datos del día</a> / <a href="{t['slug']}.html">{e(t['titulo'])}</a></p>
@@ -2735,12 +2742,14 @@ def pagina_mes(pref, slug_dato, tit, preg, mes, notas):
     # Se indexan el mes en curso y el que viene, aunque el que viene todavía no tenga valor (la página ya explica cuándo sale y el último
     # valor): así Google la tiene antes de que la gente la busque (26/11: tope-aportes-diciembre fue la página más vista del mes)
     hoy_m = datetime.date.today().strftime("%Y-%m")
-    if mes < hoy_m or pref not in USO_DATO_MES or (not valor and not t.get("cuando")):
+    hoy_d = datetime.date.today()
+    mes_ant = f"{hoy_d.year - (hoy_d.month == 1)}-{(hoy_d.month - 2) % 12 + 1:02d}"
+    if mes < mes_ant or pref not in USO_DATO_MES or (not valor and not t.get("cuando")):
         PAGINAS_FINAS.add(f"{pref}-{MESES[int(mes[5:]) - 1]}-{mes[:4]}")
     v_tit = re.sub(r"^(Máxima|Mínima) ", lambda m: m.group(1).lower() + " ", valor or "")
     tit_seo = f"{titulo.split(':')[0] + ': ' + v_tit if valor else titulo}"
     desc_seo = f"{pregunta} {valor or ''} {texto}"[:300]
-    if pref in TIT_CTR and mes <= hoy_m:  # mes en curso (y pasados): título que invita a entrar, sin el número
+    if False and pref in TIT_CTR and mes <= hoy_m:  # desactivado el 9/12: con el título sin número el tope de diciembre bajó de 5,8% a 2,2% de CTR
         tit_seo = TIT_CTR[pref][0].format(mes=mes_txt)
         desc_seo = TIT_CTR[pref][1].format(mes=mes_txt, sig=sig_txt or "el mes que viene")
     return pagina(f"{tit_seo} | Ramacontable", cuerpo, "datos-al-dia",
