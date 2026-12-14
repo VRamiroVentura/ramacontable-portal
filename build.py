@@ -2552,6 +2552,20 @@ def valor_de_mes(t, mes):
             return (f"{pre + ' ' if pre else ''}$ {_num(d['monto'] * (1 + ipc / 100))}" + (" + bono a confirmar" if "bono" in str(d.get("valor") or "") else "") + " (cálculo anticipado)",
                     f"Cálculo propio con la fórmula de movilidad (Decreto 274/2024): inflación de {MESES[ant[1] - 1]} {_num(ipc)}%. Se confirma con la resolución de ANSES.", "anticipado")
         return None, "El monto de este mes todavía no se publicó: se conoce unos días después del dato de inflación del INDEC.", "pendiente"
+    # mes anterior de un dato que cambia todos los meses (tope, jubilación, AUH...): es el valor anterior del historial.
+    # El historial guarda la fecha de carga (la del valor de noviembre es de octubre), no el mes de vigencia.
+    if mv and (t.get("ciclo") or {}).get("tipo") == "movilidad":
+        k = (int(mv[:4]) - int(mes[:4])) * 12 + int(mv[5:]) - int(mes[5:])  # cuántos meses antes del vigente
+        if k >= 1:
+            vals = [h for h in sorted(r.get("historial") or [], key=lambda h: str(h.get("fecha", "")), reverse=True) if h.get("valor")]
+            distintos = []
+            for h in vals:
+                if _monto_txt(h["valor"]) != _monto_txt(d.get("valor")) and all(_monto_txt(h["valor"]) != _monto_txt(x["valor"]) for x in distintos):
+                    distintos.append(h)
+            if len(distintos) >= k:
+                h = distintos[k - 1]
+                return h.get("valor"), f"Valor de {MESES[int(mes[5:]) - 1]} ({h.get('norma') or 'norma vigente en ese mes'}).", "historico"
+            return None, "El valor de ese mes no está en nuestro historial.", "pendiente"
     for h in r.get("historial") or []:
         if str(h.get("fecha", ""))[:7] in (mes, ):
             return h.get("valor"), f"Valor publicado en {MESES[int(mes[5:]) - 1]} ({h.get('norma') or ''}).", "historico"
