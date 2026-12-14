@@ -758,7 +758,8 @@
     const futura = iniEscala(data.escala) > hoyM && iniEscala(escPag) <= hoyM && hoyM <= finPag;  // la base trae una escala que todavía no rige
     const corta = finEscala(data.escala) === finPag && ((escPag || {}).tabla || []).length >= 2 * (((data.escala || {}).tabla) || []).length;
     const baseVieja = escPag && tablaOkC(escPag.tabla) && (!tablaOkC((data.escala || {}).tabla) || !escalaCreible(data.escala, escPag) || futura || corta || finEscala(data.escala) < finPag);
-    if (!baseVieja && (new Date(data.actualizado) > new Date(cfg.build || 0) || esAdmin)) pintarConvenio(data);
+    const textosRepo = art && art.dataset.textos === 'repo';  // la base trae textos de otro convenio o de un acuerdo sin tabla (build.py)
+    if (!baseVieja && !textosRepo && (new Date(data.actualizado) > new Date(cfg.build || 0) || esAdmin)) pintarConvenio(data);
     if (!esAdmin) return;
     if (baseVieja) data.escala = escPag;  // al editar se parte de la escala que se ve en la página
     const caja = $('.nota-contenido');

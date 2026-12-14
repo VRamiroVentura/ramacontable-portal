@@ -354,6 +354,25 @@ def _ini_escala(esc):
     return min(cab + ([ini_per] if ini_per else [])) if (cab or ini_per) else (9999, 12)
 
 
+def _ccts(txt):
+    return set(re.findall(r"CCT\s*(?:N[°º.]*\s*)?(\d{2,4}/\d{2,4})", str(txt)))
+
+
+def _textos_coherentes(c, loc):
+    """La fábrica a veces guarda el «Qué cambió» de otro convenio (Sanidad 122/75 con el acuerdo de droguerías 120/75) o de un
+    acuerdo que todavía no tiene tabla (Gastronómicos: «grilla septiembre 2026 – febrero 2027» con la escala de junio a septiembre).
+    En esos casos van los textos del repo y se saca del historial el período que no tiene escala."""
+    propio = _ccts(c.get("cct")) | _ccts(json.dumps(loc.get("novedades") or [], ensure_ascii=False))
+    otros = _ccts(json.dumps(c.get("novedades") or [], ensure_ascii=False)) - propio
+    fin = _fin_escala(c.get("escala"))
+    hist = c.get("historial") or []
+    sin_tabla = [h for h in hist if fin != (0, 0) and _fin_escala({"periodo": h.get("periodo")}) > fin]
+    if otros or sin_tabla:
+        print(f"Aviso: {c['slug']}: textos de la fábrica " + (f"de otro convenio ({', '.join(sorted(otros))})" if otros else "de un período sin tabla") + "; van los del repo.")
+        c = dict(c, _textos_repo=True, novedades=loc.get("novedades") or [], historial=[h for h in hist if h not in sin_tabla] or loc.get("historial") or [])
+    return c
+
+
 def cargar_convenios():
     locales = {}
     for ruta in glob.glob(os.path.join(RAIZ, "convenios", "*.json")):
@@ -379,6 +398,7 @@ def cargar_convenios():
                 if _escala_ok(loc.get("escala")) and (not creible or futura or corta or _fin_escala(loc["escala"]) > _fin_escala(c.get("escala"))):
                     c = dict(c, escala=loc["escala"], historial=c.get("historial") or loc.get("historial") or [],
                              actualizado=loc.get("actualizado") or c.get("actualizado"), fuente=loc.get("fuente") or c.get("fuente"))
+                c = _textos_coherentes(c, loc)
                 locales[c["slug"]] = c
         except Exception as ex:
             print("Aviso: no se pudieron leer los convenios:", ex)
@@ -658,7 +678,7 @@ def pagina_convenio(c, notas, aportes=None):
     falsa_nota = {"preguntas": auto_q + (c.get("preguntas") or [])}
     slug = "convenio-" + c["slug"]
     titulo_vis = f"Escala salarial {c['nombre']}" + (f" {periodo}" if periodo else "") + (f" ({c['cct']})" if c.get("cct", "").startswith("CCT") else "")
-    contenido = f"""<div class="grilla"><article class="nota convenio" data-nota="{slug}" data-convenio="{e(c['slug'])}" data-actualizado="{e(str(c.get('actualizado') or ''))}" data-fin="{"%d-%02d" % _fin_escala(esc)}">
+    contenido = f"""<div class="grilla"><article class="nota convenio" data-nota="{slug}" data-convenio="{e(c['slug'])}" data-actualizado="{e(str(c.get('actualizado') or ''))}" data-fin="{"%d-%02d" % _fin_escala(esc)}"{' data-textos="repo"' if c.get("_textos_repo") else ''}>
 <script type="application/json" id="escala-pagina">{json.dumps(esc, ensure_ascii=False).replace("</", "<\\/")}</script>
 <div class="nota-contenido">
 <p class="miga"><a href="sueldos.html">Sueldos</a> / <a href="convenios.html">Convenios</a></p>
@@ -1050,12 +1070,13 @@ def lateral(notas):
 # Prueba de CTR desde el 25/11/2026 (Search Console: posición 5-9 y casi 0% de clics). Grupo A: título y descripción que
 # prometen lo que Google no muestra en la búsqueda (tabla, evolución, cómo se calcula) en vez de solo el número.
 # Grupo de control: el resto de los datos (Monotributo, jubilación, IIBB Santa Fe...). Comparar CTR a las 2 semanas.
-SEO_PRUEBA = {  # la página del dato va sin mes (la búsqueda con mes la toma la página del mes, que se indexa desde el 25/11)
+SEO_PRUEBA_FIN = {  # prueba terminada el 13/12/2026: tope base máxima 0,1% de CTR con 2.093 impresiones (vuelven al título con el valor) (la búsqueda con mes la toma la página del mes, que se indexa desde el 25/11)
     "tope-aportes-base-maxima": ("Tope de aportes y contribuciones (MOPRE): base máxima y mínima hoy",
                                  "Base imponible máxima y mínima vigente para aportes y contribuciones: desde cuándo rige, la norma, la evolución mes a mes y qué meses ya se conocen."),
     "salario-minimo-vital-y-movil": ("Salario mínimo vital y móvil hoy: por mes, por hora y cronograma",
                                      "Cuánto es el salario mínimo vital y móvil vigente, el valor por hora y el cronograma mes a mes que fijó la resolución, con la evolución de los últimos aumentos."),
-}  # FFEP salió de la prueba el 9/12: sin el número pasó de 7 clics a 0 y de posición 5,5 a 8,3 (vuelve al título con el valor)
+}
+SEO_PRUEBA = {}  # FFEP salió de la prueba el 9/12: sin el número pasó de 7 clics a 0 y de posición 5,5 a 8,3 (vuelve al título con el valor)
 
 
 def _titulo_seo(*opciones, largo=65):
@@ -1128,7 +1149,7 @@ def sitemaps(notas, convenios=()):
     # lastmod solo donde la página cambia de verdad todos los días (datos, dólar, índices, portadas);
     # las calculadoras y páginas fijas van sin fecha, para que Google no aprenda a ignorar nuestras fechas
     diarias = list(SECCIONES) + ["datos-al-dia", "dolar-hoy", "herramientas"] + [t["slug"] for t in TEMAS_RESP] + [b[0] for b in BCRA_RESP] + \
-        [x[0] for x in DOLARES] + [o[0] for o in OBLIGACIONES] + urls_mes() + QUE_CAMBIA_URLS + venc_mes_urls() + cron_mes_urls()
+        [x[0] for x in DOLARES] + [o[0] for o in OBLIGACIONES] + urls_mes() + QUE_CAMBIA_URLS + [f"{p_}-{MESES[int(m[5:]) - 1]}-{m[:4]}" for p_ in ("vencimientos", "cronograma-de-pagos") for m in _meses_paginas()]
     fijas = ["aguinaldo", "convenios", "guias", "calculadoras", "feriados", "sueldo-comercio", "sueldo-casas-particulares", "actualizacion", "dias-habiles",
              "plazo-fijo", "prestamos", "vacaciones", "liquidacion-final", "horas-extras", "iva", "conversor-dolar", "monotributo-categoria", "intereses-arca",
              "actualizacion-alquiler", "embargo-sueldo", "cuando-cambia-cada-dato", "glosario", "comparador-escalas", "agenda-vencimientos",
@@ -1562,6 +1583,12 @@ def _notas_cronograma(mes, notas):
     return out
 
 
+def _mes_viejo(mes):
+    """True si el mes es anterior al mes pasado: la página queda publicada pero sin indexar."""
+    h = datetime.date.today()
+    return mes < f"{h.year - (h.month == 1)}-{(h.month - 2) % 12 + 1:02d}"
+
+
 def pagina_cronograma_mes(mes, notas):
     """«Cronograma de pagos {mes} {año}»: ANSES (jubilados, pensiones, AUH) y provincia de Buenos Aires, armado con las notas
     de la fábrica que tienen fuente oficial, más los montos del mes. Se indexa cuando hay al menos una nota del cronograma."""
@@ -1572,7 +1599,7 @@ def pagina_cronograma_mes(mes, notas):
     es_anses = lambda n: any(k in (n.get("titulo", "") + " " + n.get("slug", "")).lower() for k in ("anses", "jubil", "auh", "pension", "pensión", "asignacion", "asignación", "suaf", "puam"))
     anses, prov = [n for n in lista if es_anses(n)], [n for n in lista if not es_anses(n)]
     anses.sort(key=lambda n: ("cronograma" not in n.get("titulo", "").lower(), "desempleo" in n.get("titulo", "").lower()))
-    if not lista:
+    if not lista or _mes_viejo(mes):
         PAGINAS_FINAS.add(ruta)
 
     def bloque_nota(n):
@@ -1623,6 +1650,8 @@ def pagina_vencimientos_mes(mes, notas):
     y, m = int(mes[:4]), int(mes[5:])
     mes_txt = MESES[m - 1]
     ruta = f"vencimientos-{mes_txt}-{y}"
+    if _mes_viejo(mes):
+        PAGINAS_FINAS.add(ruta)
     DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
     fila = next((f for f in VENC if f.get("mes") == mes), None) or {}
     items = sorted(fila.get("items") or [], key=lambda x: (x.get("fecha", ""), x.get("concepto", "")))
@@ -1754,6 +1783,7 @@ def pagina_respuesta(t, r, notas, aportes=None, extra=""):
     if t["slug"] in SEO_PRUEBA and d.get("valor"):
         tp, dp = SEO_PRUEBA[t["slug"]]
         return pagina(tp.format(mes=mes), contenido, "datos-al-dia", dp.format(mes=mes), t["slug"] + ".html", head, migas_r)
+    val_t = re.sub(r",00\b", "", str(val_t))
     return pagina(_titulo_seo(f"{titulo_h}: {val_t}", f"{t['titulo']} ({mes}): {_corto(val_t, 40)}", f"{nom_t} {mes}: {_corto(val_t, 40)}", f"{nom_t}: {_corto(val_t, 40)}", f"{nom_t} ({mes})"), contenido, "impuestos" if t.get("seccion") == "provincias" else "datos-al-dia",
                   desc, t["slug"] + ".html", head, migas_r)
 
@@ -2601,6 +2631,8 @@ def bloque_dato_mes(t, estado):
     partes = ""
     if estado == "vigente" and d.get("tabla"):
         partes += "<h2>Detalle vigente</h2>" + tabla_html(d["tabla"])
+    if estado == "historico":  # mes pasado: la explicación y la norma son las del valor de hoy, no las de ese mes
+        return partes
     if d.get("explicacion"):
         partes += "<h2>Para entenderlo</h2><ul>" + "".join(f"<li>{e(x)}</li>" for x in d["explicacion"]) + "</ul>"
     qs = [q for q in d.get("preguntas") or [] if isinstance(q, dict) and q.get("p") and q.get("r")] if estado == "vigente" else []
@@ -2639,14 +2671,14 @@ def texto_mes(pref, t, mes, valor):
     nom = lambda x: f"{MESES[int(x[5:]) - 1]} {x[:4]}"
     va, _, ea = valor_de_mes(t, ant)
     vs, _, es = valor_de_mes(t, sig)
-    va = va if ea == "fijado" else None  # el historial guarda cuándo se cargó, no desde cuándo rige: solo se compara con montos ya fijados por norma
+    va = va if ea in ("fijado", "historico") else None  # «historico» ya sale por mes de vigencia (v128); lo cargado sin mes no se compara
     partes = []
     a, b = _monto_txt(va), _monto_txt(valor)
     if valor and va and a and b:
         dif = (b / a - 1) * 100
         partes.append(f"En {nom(mes)} el valor es <b>{e(_corto(valor, 60))}</b>. En {nom(ant)} era {e(_corto(va, 60))}: "
                       + (f"sube un <b>{_num(dif)}%</b>." if dif > 0.005 else ("baja un <b>" + _num(-dif) + "%</b>." if dif < -0.005 else "no cambió.")))
-    if vs and es == "fijado":
+    if vs and es in ("fijado", "vigente"):
         partes.append(f"Para {nom(sig)} ya se conoce: <b>{e(_corto(vs, 60))}</b>.")
     elif valor:
         partes.append(f"El valor de {nom(sig)} todavía no se publicó: lo cargamos apenas sale.")
@@ -2761,7 +2793,7 @@ def pagina_mes(pref, slug_dato, tit, preg, mes, notas):
     if mes < mes_ant or pref not in USO_DATO_MES or (not valor and not t.get("cuando")):
         PAGINAS_FINAS.add(f"{pref}-{MESES[int(mes[5:]) - 1]}-{mes[:4]}")
     v_tit = re.sub(r"^(Máxima|Mínima) ", lambda m: m.group(1).lower() + " ", valor or "")
-    tit_seo = f"{titulo.split(':')[0] + ': ' + v_tit if valor else titulo}"
+    tit_seo = re.sub(r",00\b", "", f"{titulo.split(':')[0] + ': ' + v_tit if valor else titulo}")  # «$ 414.200» se lee mejor que «$ 414.200,00»
     desc_seo = f"{pregunta} {valor or ''} {texto}"[:300]
     if False and pref in TIT_CTR and mes <= hoy_m:  # desactivado el 9/12: con el título sin número el tope de diciembre bajó de 5,8% a 2,2% de CTR
         tit_seo = TIT_CTR[pref][0].format(mes=mes_txt)
@@ -3873,7 +3905,7 @@ def main():
         escribir(r_ + ".html", h_)
     r_, h_ = pagina_aguinaldo_jubilados(notas)
     escribir(r_ + ".html", h_)
-    for m_ in _meses_paginas()[-2:]:  # el mes actual y el que viene
+    for m_ in _meses_paginas():  # todos desde MES_DESDE: los viejos quedan publicados (sin indexar), el anterior indexado
         r_, h_ = pagina_vencimientos_mes(m_, notas)
         escribir(r_ + ".html", h_)
         r_, h_ = pagina_cronograma_mes(m_, notas)

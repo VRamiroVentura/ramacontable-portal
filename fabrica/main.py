@@ -344,6 +344,8 @@ class Fabrica:
                 self._ult_escala = "ok"
         if not esc and not _tabla_ok(vieja.get("tabla")) and not _bloques_ok(nuevo.get("novedades")) and doc:
             return  # nada útil para guardar: que la próxima vuelta pruebe otra fuente
+        if not esc and _tabla_ok(vieja.get("tabla")):
+            return  # sin tabla nueva no se tocan los textos: si no, «Qué cambió» describe un acuerdo que la escala no muestra
         datos = {"escala": esc or c.get("escala"), "novedades": _bloques_ok(nuevo.get("novedades")), "calculo": _bloques_ok(nuevo.get("calculo")) or c.get("calculo") or [],
                  "nr": _bloques_ok(nuevo.get("nr")) or c.get("nr") or [], "recibo": _bloques_ok(nuevo.get("recibo")) or c.get("recibo") or [],
                  "preguntas": [{"p": str(q.get("p"))[:200], "r": str(q.get("r"))[:500]} for q in (nuevo.get("preguntas") or []) if isinstance(q, dict) and q.get("p") and q.get("r")][:6],
