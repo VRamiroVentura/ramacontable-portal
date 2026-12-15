@@ -167,5 +167,41 @@
    }
   },
   "velocidad": {}
+ },
+ {
+  "fecha": "2026-12-15",
+  "paginas": 555,
+  "indexables": 495,
+  "severidades": {
+   "🔴": 7,
+   "🟠": 39,
+   "🟡": 68
+  },
+  "conteo": {
+   "titulo-largo": 60,
+   "og-url-distinta": 7,
+   "canonical-a-otra": 7,
+   "sin-imagen-para-compartir": 1,
+   "huerfana": 2,
+   "poco-texto-propio": 37
+  },
+  "unicidad": {
+   "Escalas por convenio": {
+    "paginas": 18,
+    "flacas": 0,
+    "promedio": 19
+   },
+   "Datos por mes": {
+    "paginas": 39,
+    "flacas": 35,
+    "promedio": 19
+   },
+   "Provincias y municipios": {
+    "paginas": 14,
+    "flacas": 2,
+    "promedio": 19
+   }
+  },
+  "velocidad": {}
  }
 ]
