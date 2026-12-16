@@ -351,7 +351,7 @@ code{background:#2a2f3a;padding:1px 6px;border-radius:4px;font-size:13px}
 <h4>3 · Leé el color</h4>
 <ul>
 <li>Cada color es una acción. La leyenda dice qué es y qué parte de <b>todas</b> las manos posibles va a esa acción.</li>
-<li><b>Modo Puro</b> (el que viene de entrada): cada mano tiene una sola acción, la que más se hace en la tabla original. Si una mano estaba repartida, por ejemplo 60% 3bet y 40% call, queda como 3bet.</li>
+<li><b>Modo Puro</b> (el que viene de entrada): cada mano tiene una sola acción, la que más se hace en la tabla original, <b>contando el fold</b>. Si una mano estaba repartida, por ejemplo 60% 3bet y 40% call, queda como 3bet; si es 20% 3bet y 80% fold, queda como fold.</li>
 <li><b>Modo Con frecuencias</b>: muestra la tabla original con las manos repartidas. El ancho de cada color es la frecuencia de esa acción.</li>
 <li><b>Marginal</b> (amarillo): es la parte del rango que menos gana. En la práctica, jugala contra rivales flojos o pasivos y foldeala contra regulares buenos.</li>
 <li>Celda oscura = fold. En las secuencias "→ vs 3bet / vs 4bet", las celdas más oscuras son manos que no llegaste a jugar antes.</li>
@@ -435,7 +435,7 @@ function render(){
   const exl=EXTRA[st.seq]||[];$("exBox").style.display=exl.length?"block":"none";
   if(exl.length){const ex=$("ex");ex.innerHTML="";exl.forEach(e=>{const b=document.createElement("button");b.textContent=e.n;if(st.ex===e.k)b.classList.add("on");b.onclick=()=>{st.ex=st.ex===e.k?"":e.k;st.brush=actsNow()[0].k;render()};ex.appendChild(b)})}
   const acts=actsNow(),r=data[key()];
-  const pureOf=v=>{let best=null,bv=0;acts.forEach(a=>{if((v[a.k]||0)>bv){bv=v[a.k];best=a.k}});if(!best||NOACT[best])return best?{[best]:100}:{};return {[best]:100}};
+  const pureOf=v=>{let best=null,bv=0,tot=0;acts.forEach(a=>{const x=v[a.k]||0;tot+=x;if(x>bv){bv=x;best=a.k}});if(!best||bv<=100-tot)return {};return {[best]:100}};
   const view=h=>{const v=(r&&r.h[h])||{};return st.pure?pureOf(v):v};
   const md=$("modo");md.innerHTML="";[["Puro",true],["Con frecuencias",false]].forEach(([n,p])=>{const b=document.createElement("button");b.textContent=n;if(st.pure===p)b.classList.add("on");b.onclick=()=>{st.pure=p;render()};md.appendChild(b)});
   // leyenda
