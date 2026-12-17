@@ -116,6 +116,36 @@ def _cct_distinto(c, texto):
     return bool(propios and citados and not (propios & citados))
 
 
+_MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+_MES_CORTO = {m[:3]: i + 1 for i, m in enumerate(_MESES)}
+
+
+def _fin_escala(esc):
+    """Último (año, mes) que cubre una escala, por los encabezados de la tabla («Nov 2026», «nov y dic 2026») y el período. (0, 0) si no se sabe."""
+    esc = esc if isinstance(esc, dict) else {}
+    t = esc.get("tabla") or [[]]
+    textos = [str(x) for x in (t[0] if t and isinstance(t[0], list) else [])] + [str(esc.get("periodo") or "")]
+    fin = (0, 0)
+    for txt in textos:
+        n = unicodedata.normalize("NFD", txt.lower()).encode("ascii", "ignore").decode()
+        n = re.sub(r"\d{1,2}/\d{1,2}/20\d\d", " ", n.replace("set", "sep"))  # fechas de firma («acuerdo 15/10/2026») no cuentan
+        anios = [(x.start(), int(x.group(1))) for x in re.finditer(r"(?<!\d)(20\d\d)(?!\d)", n)]
+        for x in re.finditer(r"\b(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)", n):
+            sig = [a for pos, a in anios if pos > x.start()]  # cada mes con el primer año que lo sigue («nov 2026 a ene 2027»)
+            anio = sig[0] if sig else (anios[-1][1] if anios else None)
+            if anio:
+                fin = max(fin, (anio, _MES_CORTO[x.group(1)]))
+    return fin
+
+
+def _buscar_nueva(esc):
+    """True si conviene buscar un acuerdo nuevo aunque el documento oficial no cambió: la escala ya venció o vence este mes
+    (desde el día 10). Caso real: UOCRA firmó el 15/12/2026 y la fábrica seguía leyendo el PDF de septiembre."""
+    hoy = util.ahora().date()
+    fin = _fin_escala(esc)
+    return fin != (0, 0) and (fin < (hoy.year, hoy.month) or (fin == (hoy.year, hoy.month) and hoy.day >= 10))
+
+
 def _anio_periodo(txt):
     anios = [int(x) for x in re.findall(r"(?<!\d)(20\d\d)(?!\d)", str(txt or ""))]
     return max(anios) if anios else None
@@ -371,6 +401,19 @@ class Fabrica:
             else:
                 self.db.update("convenios", {"slug": f"eq.{c['slug']}"}, {"propuesta": dict(datos, historial=hist), "motivo_propuesta": motivo})
 
+    def _escala_de_portales(self, slug, nota_slug=None):
+        c = self.convenios.get(slug)
+        ruta = util.RAIZ / "convenios" / f"{slug}.json"
+        if not c or not ruta.exists():
+            return
+        loc = json.load(open(ruta, encoding="utf-8"))
+        notas = self._notas_escala(loc, c) if loc.get("buscar_portal") else []
+        doc = (c.get("escala") or {}).get("doc")
+        if notas and notas[0]["url"] != doc:
+            util.log(f"{c['nombre']}: la noticia no trajo la tabla; pruebo con {notas[0]['url']}")
+            textos = ["\n\n".join(f"--- FUENTE: {n['fuente']} (portal)\nTítulo: {n['titulo']}\n{n['texto']}" for n in notas[:3])]
+            self.actualizar_convenio({"convenio": slug, "tema": c["nombre"]}, nota_slug, textos, None, notas[0]["url"])
+
     @staticmethod
     def _notas_escala(loc, c):
         """Notas de escala de los blogs (Ignacio Online, Contadores en Red) probando varias búsquedas, de la más precisa a la más amplia."""
@@ -383,7 +426,10 @@ class Fabrica:
             if not q or q in vistas:
                 continue
             vistas.add(q)
-            notas = [n for n in fuentes.buscar_portales(q, 3) if "escala" in _slug(n["titulo"]) or "paritaria" in _slug(n["titulo"])]
+            claves = {w for w in [c["slug"].split("-")[0]] + sig if len(w) > 3}
+            notas = [n for n in fuentes.buscar_portales(q, 3, recientes=True)
+                     if ("escala" in _slug(n["titulo"]) or "paritaria" in _slug(n["titulo"])
+                         or (any(k in _slug(n["titulo"]) for k in ("aumento", "acuerdo", "salari", "incremento")) and any(k in _slug(n["titulo"]) for k in claves)))]
             if notas:
                 return notas
         return []
@@ -398,7 +444,7 @@ class Fabrica:
         import random
         # primero las que no tienen tabla (en orden al azar, para que no se trabe siempre en las mismas), después la más vieja
         orden = sorted((s for s in locales if s in self.convenios),
-                       key=lambda s: (_tabla_ok((self.convenios[s].get("escala") or {}).get("tabla")),
+                       key=lambda s: (_tabla_ok((self.convenios[s].get("escala") or {}).get("tabla")), not _buscar_nueva(self.convenios[s].get("escala")),
                                       "" if not _tabla_ok((self.convenios[s].get("escala") or {}).get("tabla")) else str(self.convenios[s].get("actualizado") or ""),
                                       random.random()))
         hechos = 0
@@ -426,6 +472,12 @@ class Fabrica:
                 continue
             ya = {(c.get("escala") or {}).get("doc") if _tabla_ok((c.get("escala") or {}).get("tabla")) else None,
                   ((c.get("propuesta") or {}).get("escala") or {}).get("doc")} - {None}
+            if url in ya and tipo != "portal" and loc.get("buscar_portal") and _buscar_nueva(c.get("escala")):
+                notas = self._notas_escala(loc, c)  # el sindicato todavía no subió el acta nueva: los portales suelen tenerla el mismo día
+                if notas and notas[0]["url"] not in ya:
+                    util.log(f"{c['nombre']}: el documento oficial no cambió y la escala vence; pruebo con {notas[0]['url']}")
+                    url, tipo = notas[0]["url"], "portal"
+                    contenido = "\n\n".join(f"--- FUENTE: {n['fuente']} (portal)\nTítulo: {n['titulo']}\n{n['texto']}" for n in notas[:3])
             if url in ya:
                 util.log(f"{c['nombre']}: sin escala nueva ({url})")
                 continue
@@ -756,7 +808,10 @@ class Fabrica:
                             self.db.update("radar", {"url": f"eq.{mi['url']}"}, {"texto": base_txt[:6000]})
             if g.get("escala") and fila.get("convenio"):
                 try:
+                    self._ult_escala = None
                     self.actualizar_convenio(g, fila["slug"] if fila["estado"] == "publicada" else None)
+                    if self._ult_escala != "ok":  # la noticia trae los porcentajes pero no la tabla: se busca en Ignacio Online / Contadores en Red
+                        self._escala_de_portales(fila["convenio"], fila["slug"] if fila["estado"] == "publicada" else None)
                 except gemini.SinTiempo:
                     raise
                 except Exception as e:  # noqa

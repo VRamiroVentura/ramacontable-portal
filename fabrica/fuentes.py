@@ -200,11 +200,13 @@ def leer(fuente, dias=3, maximo=25):
 PORTALES_WP = [("Ignacio Online", "https://www.ignacioonline.com.ar"), ("Contadores en Red", "https://contadoresenred.com")]
 
 
-def buscar_portales(consulta, por_portal=3, portales=None):
-    """Busca notas en los portales WordPress (API pública de búsqueda). Devuelve [{fuente, titulo, url, texto}]."""
+def buscar_portales(consulta, por_portal=3, portales=None, recientes=False):
+    """Busca notas en los portales WordPress (API pública de búsqueda). Devuelve [{fuente, titulo, url, texto}].
+    recientes=True: las más nuevas primero (para escalas: la búsqueda por relevancia traía la nota de hace meses)."""
     salida = []
     for nombre, base in portales or PORTALES_WP:
-        r = _bajar(f"{base}/wp-json/wp/v2/posts?search={consulta.replace(' ', '+')}&per_page={por_portal}&_fields=title,link,content")
+        orden = "&orderby=date&order=desc" if recientes else ""
+        r = _bajar(f"{base}/wp-json/wp/v2/posts?search={consulta.replace(' ', '+')}&per_page={por_portal}{orden}&_fields=title,link,content")
         try:
             posts = r.json() if r is not None else []
         except Exception:  # noqa
