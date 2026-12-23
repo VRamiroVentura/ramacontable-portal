@@ -19,7 +19,14 @@ def ahora():
 
 def config():
     p = RAIZ / "config.json"
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    cfg = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    r = RAIZ / "ritmo.json"  # ritmo de publicación aparte de config.json: se cambia sin tocar la configuración (23/12: freno tras la caída en Google)
+    if r.exists():
+        try:
+            cfg.update({k: v for k, v in json.loads(r.read_text(encoding="utf-8")).items() if not k.startswith("_")})
+        except Exception:  # noqa
+            pass
+    return cfg
 
 
 def secreto(nombre):

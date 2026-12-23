@@ -1,0 +1,5 @@
+{
+  "_ayuda": "Cuántas notas y guías publica la fábrica. Manda sobre config.json. Para volver al ritmo anterior: max_notas_por_vuelta 6 y guias_por_dia 9 (o borrar este archivo).",
+  "max_notas_por_vuelta": 1,
+  "guias_por_dia": 1
+}

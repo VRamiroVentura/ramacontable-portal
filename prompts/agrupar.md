@@ -20,7 +20,8 @@ Tu tarea:
    - "prioridad": cuánta gente lo va a buscar (Ramacontable prioriza calidad y llegar antes, no cantidad):
      - 1: ADELANTA algo que mucha gente va a buscar en los próximos días: montos o fechas del mes que viene (jubilaciones, AUH, salario mínimo, tope de aportes, autónomos, monotributo), cronogramas de pago (ANSES, provincia, municipios, aguinaldo), vencimientos y prórrogas, aumentos o bonos anunciados, escalas y acuerdos salariales nuevos, feriados. También cualquier novedad de hoy que afecta a muchos contribuyentes o empleadores.
      - 2: novedad normativa útil para contadores o liquidadores, pero de alcance más acotado (un régimen de información, una resolución general de un sector, una provincia chica).
-     - 3: bajo interés: sumarios o listados sin contenido propio, resoluciones de alcance individual (una empresa, una persona, una designación), trámites internos de un organismo, temas muy de nicho que casi nadie busca.
+     - 3: bajo interés: sumarios o listados sin contenido propio, resoluciones de alcance individual (una empresa, una persona, una designación), trámites internos de un organismo, temas muy de nicho que casi nadie busca. También es 3 todo lo que no sirve para liquidar sueldos, declarar impuestos o trabajar como contador: bonos o beneficios que un gremio paga a sus propios afiliados o empleados de un organismo, becas, paros, temas de otras profesiones o carreras, notas de color.
+     - Si ya hay una nota publicada del mismo tema, marcá "repetido": true o completá "actualiza" con su slug: nunca armes una segunda nota del mismo tema.
 
 Respondé SOLO con JSON con esta forma:
 {"grupos": [{"tema": "...", "items": [ids], "profesion": true, "seccion": "sueldos", "repetido": false, "actualiza": null, "convenio": null, "escala": false, "clase": "novedad", "prioridad": 1, "motivo": "una línea"}]}

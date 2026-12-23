@@ -310,6 +310,20 @@ def _monto_tipico(esc):
     return vals[len(vals) // 2] if vals else 0
 
 
+def _trasponer_meses(esc):
+    """Si la tabla trae los meses como filas («Noviembre 2026 | básico | NR | total», como cargó la fábrica UATRE el 16/12),
+    la da vuelta: los conceptos pasan a filas y los meses a columnas, que es como la leen las páginas por mes."""
+    t = (esc or {}).get("tabla") if isinstance(esc, dict) else None
+    if not t or len(t) < 3 or not isinstance(t[0], list):
+        return esc
+    filas = [f for f in t[1:] if isinstance(f, list) and f]
+    if sum(1 for f in filas if _mes_col(str(f[0]))) < max(2, len(filas) * 0.6):
+        return esc
+    cab = ["Concepto"] + [str(f[0]) for f in filas]
+    nuevas = [[str(t[0][j])] + [str(f[j]) if j < len(f) else "" for f in filas] for j in range(1, len(t[0]))]
+    return dict(esc, tabla=[cab] + nuevas)
+
+
 def _escala_creible(esc, referencia=None):
     """Descarta escalas con importes imposibles: mensuales por debajo de $100.000, o menos de la mitad que la escala de referencia
     (los sueldos no bajan a la mitad: si pasa, la fábrica leyó una escala vieja, como la de Gastronómicos de 2016)."""
@@ -386,6 +400,8 @@ def cargar_convenios():
             req = urllib.request.Request(url + "/rest/v1/convenios?select=*", headers={"apikey": key, "Authorization": "Bearer " + key})
             for c in json.load(urllib.request.urlopen(req, timeout=30)):
                 loc = locales.get(c["slug"]) or {}
+                if isinstance(c.get("escala"), dict):
+                    c["escala"] = _trasponer_meses(c["escala"])
                 # escala del repo si la de la fábrica está vacía o es más vieja (p. ej. Comercio: julio en la base y octubre-diciembre en el repo)
                 creible = _escala_creible(c.get("escala"), loc.get("escala"))
                 if not creible and _escala_ok(c.get("escala")):
@@ -1162,10 +1178,11 @@ def sitemaps(notas, convenios=()):
         f"<url><loc>{base}{k}.html</loc><lastmod>{hoy}</lastmod></url>" for k in diarias if k not in PAGINAS_FINAS] + [
         f"<url><loc>{base}{k}.html</loc></url>" for k in fijas if k not in PAGINAS_FINAS] + [
         f"<url><loc>{base}escala-{c['slug']}.html</loc><lastmod>{str(c.get('actualizado') or hoy)[:10]}</lastmod></url>" for c in convenios if f"escala-{c['slug']}" not in PAGINAS_FINAS] + [
-        f"<url><loc>{base}nota-{n['slug']}.html</loc><lastmod>{hoy if (es_guia(n) and 'aguinaldo' in n['slug']) else str(n.get('actualizado') or n['fecha'])[:10]}</lastmod></url>" for n in notas]
+        f"<url><loc>{base}nota-{n['slug']}.html</loc><lastmod>{hoy if (es_guia(n) and 'aguinaldo' in n['slug']) else str(n.get('actualizado') or n['fecha'])[:10]}</lastmod></url>" for n in notas if n["slug"] not in NOTAS_FUERA and f"nota-{n['slug']}" not in PAGINAS_FINAS]
     mapa = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(urls) + "</urlset>"
     limite = datetime.date.today() - datetime.timedelta(days=2)
-    recientes = [n for n in notas if str(n["fecha"])[:10] >= limite.isoformat() and not es_guia(n)]
+    recientes = [n for n in notas if str(n["fecha"])[:10] >= limite.isoformat() and not es_guia(n)
+                 and n["slug"] not in NOTAS_FUERA and f"nota-{n['slug']}" not in PAGINAS_FINAS]
     noticias = ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
                 'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">' + "".join(
         f"<url><loc>{base}nota-{n['slug']}.html</loc><news:news><news:publication><news:name>Ramacontable</news:name>"
@@ -2843,8 +2860,8 @@ def pagina_paritaria(c, mes, notas):
     propio = False  # la escala trae una columna propia de este mes: la página tiene datos que no están en otro lado
     if cubre and len(t) > 1:
         cab = [str(x) for x in t[0]]
-        col_b = next((i for i in range(1, len(cab)) if "no rem" not in cab[i].lower() and _mes_col(cab[i]) == ym), None)
-        col_nr = next((i for i in range(1, len(cab)) if "no rem" in cab[i].lower() and _mes_col(cab[i]) == ym), None)
+        col_b = next((i for i in range(1, len(cab)) if "no rem" not in cab[i].lower() and ym in _meses_col(cab[i])), None)
+        col_nr = next((i for i in range(1, len(cab)) if "no rem" in cab[i].lower() and ym in _meses_col(cab[i])), None)
         if col_b is not None:
             propio = True
             cols = [0, col_b] + ([col_nr] if col_nr is not None else [])
@@ -3200,6 +3217,26 @@ def caja_guia(n, notas=()):
                 + (' · <a href="nota-guia-liquidar-sueldo-comercio.html">cómo liquidar un sueldo de Comercio paso a paso</a>'
                    if any(x.get("slug") == "guia-liquidar-sueldo-comercio" for x in notas) else "") + '</div>')
     return ""
+
+
+# Plan de calidad tras la caída en Google del 12/12/2026 (core update + actualización antispam): se publican todas las notas,
+# pero Google solo indexa las que tienen valor duradero. Las noticias de más de 30 días, las repetidas y las que no son para
+# contadores pasan a noindex y salen del sitemap. Guías, escalas, datos y calculadoras no se tocan. Se deshace borrando esto.
+DIAS_NOTICIA_INDEXADA = 30
+FUERA_DE_TEMA = ("progresar", "paro docente", "paro-docente", "secasfpi", "bono navideño", "bono-navideno", "plan de estudios",
+                 "plan-estudios", "becas", "feriado puente", "cuota alimentaria", "sorteo", "loteria", "lotería")
+NOTAS_FUERA = set()
+
+
+def nota_indexable(n):
+    if es_guia(n) or str(n.get("slug", "")).startswith("guia-"):
+        return True
+    txt = (str(n.get("titulo", "")) + " " + str(n.get("slug", ""))).lower()
+    if any(k in txt for k in FUERA_DE_TEMA):
+        return False
+    ultima = max(str(n.get("fecha") or "")[:10], str(n.get("actualizado") or "")[:10])
+    limite = (datetime.date.today() - datetime.timedelta(days=DIAS_NOTICIA_INDEXADA)).isoformat()
+    return ultima >= limite
 
 
 def pagina_nota(n, notas, aportes=None):
@@ -3794,6 +3831,10 @@ def main():
         if len(grupo) > 1:
             nueva = max(grupo, key=lambda x: (str(x.get("fecha")), x["slug"]))
             canon.update({x["slug"]: nueva["slug"] for x in grupo if x is not nueva})
+    NOTAS_FUERA.update(canon)  # las repetidas quedan publicadas con canonical a la nueva, pero fuera del sitemap
+    for n in todas:
+        if not nota_indexable(n):
+            PAGINAS_FINAS.add(f"nota-{n['slug']}")
     for n in todas:
         html_n = pagina_nota(n, guias if es_guia(n) else notas, aportes.get(n['slug']))
         if n["slug"] in canon:

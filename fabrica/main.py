@@ -102,6 +102,9 @@ def _escala_imposible(esc, vieja):
     t = esc.get("tabla") or [[]]
     txt = (" ".join(map(str, t[0] or [])) + " " + " ".join(str(f[0]) for f in t[1:] if isinstance(f, list) and f) + " " + str(esc.get("periodo") or "")).lower()
     tip, ref = _monto_tipico(t), (_monto_tipico(vieja.get("tabla")) if _tabla_ok((vieja or {}).get("tabla")) else 0)
+    txt += " " + str(esc.get("aclaraciones") or "").lower() + " " + str(esc.get("vigencia") or "").lower()
+    if ref and ref * 0.5 <= tip <= ref * 2:  # mismo orden que la escala anterior: no es un error de unidades
+        return None  # (UOCRA 17/12: valor hora $ 6.831 rechazado como «sueldo mensual demasiado bajo»)
     if not re.search(r"hora|jornal|d[ií]a", txt) and 0 < tip < 100000:
         return f"básico típico de ${tip:,.0f}: demasiado bajo para un sueldo mensual"
     if ref and tip < ref * 0.5:
@@ -577,6 +580,7 @@ class Fabrica:
     def armar_fila(self, grupo, items, nota, control, usados):
         base = _slug_sin_anio_falso(_slug(nota.get("slug") or nota.get("titulo")), nota)
         slug, k = base, 2
+        repetida = base in usados
         while slug in usados:
             slug, k = f"{base}-{k}", k + 1
         usados.add(slug)
@@ -587,6 +591,10 @@ class Fabrica:
         if ok and bajas:
             self.observaciones.append((nota.get("titulo", ""), "; ".join(b["dato"] for b in bajas)[:400]))
         oficial = any(it["tipo"] == "oficial" for it in items)
+        if repetida:  # 23/12: las «-2» le restan calidad al sitio ante Google; la repetida no se publica (queda borrada, para mirar)
+            altas = [{"dato": f"Ya hay una nota con este tema («{base}»): no se publica una repetida", "fuente": "", "revisar": ""}]
+            self.descartes.append((grupo.get("tema"), f"repetida de {base}: no se publica"))
+            ok = False
         return {
             "slug": slug, "fecha": util.ahora().date().isoformat(), "seccion": grupo.get("seccion") if grupo.get("seccion") in ("sueldos", "impuestos", "profesion") else "profesion",
             "antetitulo": str(nota.get("antetitulo", ""))[:120], "titulo": str(nota.get("titulo", ""))[:160],
@@ -594,7 +602,7 @@ class Fabrica:
             "clave": (str(nota["clave"])[:80] if nota.get("clave") else None),
             "cuerpo": _bloques_ok(nota.get("cuerpo")), "fuente": str(nota.get("fuente", ""))[:300],
             "fuentes": [{"nombre": it["fuente"], "url": it["url"], "titulo": it["titulo"]} for it in items],
-            "verificada": oficial and ok, "estado": "publicada" if ok else "revision", "tema": grupo.get("tema"),
+            "verificada": oficial and ok and not repetida, "estado": "borrada" if repetida else ("publicada" if ok else "revision"), "tema": grupo.get("tema"),
             "actualiza": grupo.get("actualiza"),
             "convenio": grupo.get("convenio") if grupo.get("convenio") in self.convenios else None,
             "seo_titulo": str(nota.get("seo_titulo") or "")[:70] or None,
@@ -921,7 +929,7 @@ class Fabrica:
                 if 4 <= (hoy - d).days <= 7 and (not camb or camb < d):
                     return "fecha esperada (después del IPC del INDEC)"
                 if (hoy - d).days == 8 and (not camb or camb < d):
-                    self.alertas.append(f"Dato «{t['titulo']}»: pasó la fecha esperada (IPC del {d:%d/%m}) y todavía no se confirmó el cambio")
+                    self.datos_obs.append((f"Dato «{t['titulo']}»", f"pasó la fecha esperada (IPC del {d:%d/%m}) y todavía no se confirmó el cambio"))
         for v in c.get("ventanas") or []:
             ini, fin = v.split("/")
             i = hoy.replace(month=int(ini[:2]), day=int(ini[3:]))

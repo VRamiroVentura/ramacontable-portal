@@ -1,209 +1,330 @@
 {
- "slug": "gastronomicos",
- "nombre": "Gastronómicos y hoteleros (UTHGRA)",
- "cct": "CCT 389/04",
- "partes": "UTHGRA y FEHGRA",
- "descripcion": "Trabajadores de hoteles, restaurantes, bares, confiterías y servicios gastronómicos.",
- "escala": {
-  "periodo": "Junio a septiembre 2026",
-  "vigencia": "Acta del 24/7/2026 (año paritario 1/6/2026 a 31/5/2027)",
-  "tabla": [
-   [
-    "Categoría y nivel",
-    "Básico jun a sep 2026",
-    "Suma no remunerativa por mes (jul, ago y sep 2026)"
-   ],
-   [
-    "Categoría D – nivel 1",
-    "990.555",
-    "68.000"
-   ],
-   [
-    "Categoría D – nivel 2",
-    "1.047.930",
-    "72.000"
-   ],
-   [
-    "Categoría D – nivel 3",
-    "1.099.139",
-    "75.000"
-   ],
-   [
-    "Categoría D – nivel 4",
-    "1.157.884",
-    "79.000"
-   ],
-   [
-    "Categoría D – nivel 5",
-    "1.210.980",
-    "83.000"
-   ],
-   [
-    "Categoría D – nivel 6",
-    "1.292.026",
-    "88.000"
-   ],
-   [
-    "Categoría C – nivel 1",
-    "1.013.346",
-    "69.000"
-   ],
-   [
-    "Categoría C – nivel 2",
-    "1.080.354",
-    "74.000"
-   ],
-   [
-    "Categoría C – nivel 3",
-    "1.148.481",
-    "79.000"
-   ],
-   [
-    "Categoría C – nivel 4",
-    "1.195.083",
-    "82.000"
-   ],
-   [
-    "Categoría C – nivel 5",
-    "1.243.418",
-    "85.000"
-   ],
-   [
-    "Categoría C – nivel 6",
-    "1.337.186",
-    "91.000"
-   ],
-   [
-    "Categoría B – nivel 1",
-    "1.038.120",
-    "71.000"
-   ],
-   [
-    "Categoría B – nivel 2",
-    "1.102.324",
-    "75.000"
-   ],
-   [
-    "Categoría B – nivel 3",
-    "1.180.295",
-    "81.000"
-   ],
-   [
-    "Categoría B – nivel 4",
-    "1.217.642",
-    "83.000"
-   ],
-   [
-    "Categoría B – nivel 5",
-    "1.271.299",
-    "87.000"
-   ],
-   [
-    "Categoría B – nivel 6",
-    "1.384.689",
-    "95.000"
-   ],
-   [
-    "Categoría B – nivel 7",
-    "1.538.297",
-    "105.000"
-   ],
-   [
-    "Categoría A – nivel 1",
-    "1.074.307",
-    "74.000"
-   ],
-   [
-    "Categoría A – nivel 2",
-    "1.141.004",
-    "78.000"
-   ],
-   [
-    "Categoría A – nivel 3",
-    "1.220.868",
-    "83.000"
-   ],
-   [
-    "Categoría A – nivel 4",
-    "1.284.118",
-    "88.000"
-   ],
-   [
-    "Categoría A – nivel 5",
-    "1.356.517",
-    "93.000"
-   ],
-   [
-    "Categoría A – nivel 6",
-    "1.429.981",
-    "98.000"
-   ],
-   [
-    "Categoría A – nivel 7",
-    "1.840.959",
-    "126.000"
-   ],
-   [
-    "Especial – nivel 1",
-    "1.206.779",
-    "83.000"
-   ],
-   [
-    "Especial – nivel 2",
-    "1.281.272",
-    "88.000"
-   ],
-   [
-    "Especial – nivel 3",
-    "1.342.334",
-    "92.000"
-   ],
-   [
-    "Especial – nivel 4",
-    "1.424.619",
-    "97.000"
-   ],
-   [
-    "Especial – nivel 5",
-    "1.483.366",
-    "101.000"
-   ],
-   [
-    "Especial – nivel 6",
-    "1.524.806",
-    "104.000"
-   ],
-   [
-    "Especial – nivel 7",
-    "1.970.475",
-    "134.000"
-   ]
+  "slug": "gastronomicos",
+  "nombre": "Gastronómicos y hoteleros (UTHGRA)",
+  "cct": "CCT 389/04",
+  "partes": "UTHGRA y FEHGRA",
+  "descripcion": "Trabajadores de hoteles, restaurantes, bares, confiterías y servicios gastronómicos.",
+  "escala": {
+    "periodo": "Octubre 2026 a mayo 2027",
+    "vigencia": "Acuerdo UTHGRA – FEHGRA del 16/12/2026 (presentado para homologar el 18/12/2026), desde el 1/10/2026",
+    "tabla": [
+      [
+        "Establecimiento y categoría",
+        "Básico oct a dic 2026",
+        "Básico ene a mar 2027",
+        "Básico abr y may 2027",
+        "Gratificación I no rem. (dic a mar)",
+        "Gratificación II no rem. (dic a mar)"
+      ],
+      [
+        "Establecimiento D – categoría 1",
+        "1.070.106",
+        "1.127.829",
+        "1.183.999",
+        "50.000",
+        "38.200"
+      ],
+      [
+        "Establecimiento D – categoría 2",
+        "1.132.088",
+        "1.193.155",
+        "1.252.579",
+        "52.900",
+        "40.400"
+      ],
+      [
+        "Establecimiento D – categoría 3",
+        "1.187.409",
+        "1.251.460",
+        "1.313.788",
+        "55.500",
+        "42.300"
+      ],
+      [
+        "Establecimiento D – categoría 4",
+        "1.250.873",
+        "1.318.346",
+        "1.384.006",
+        "58.500",
+        "44.600"
+      ],
+      [
+        "Establecimiento D – categoría 5",
+        "1.308.233",
+        "1.378.801",
+        "1.447.471",
+        "61.200",
+        "46.700"
+      ],
+      [
+        "Establecimiento D – categoría 6",
+        "1.395.787",
+        "1.471.077",
+        "1.544.343",
+        "65.300",
+        "49.800"
+      ],
+      [
+        "Establecimiento C – categoría 1",
+        "1.094.726",
+        "1.153.777",
+        "1.211.241",
+        "51.200",
+        "39.000"
+      ],
+      [
+        "Establecimiento C – categoría 2",
+        "1.167.116",
+        "1.230.072",
+        "1.291.335",
+        "54.600",
+        "41.600"
+      ],
+      [
+        "Establecimiento C – categoría 3",
+        "1.240.714",
+        "1.307.641",
+        "1.372.767",
+        "58.000",
+        "44.200"
+      ],
+      [
+        "Establecimiento C – categoría 4",
+        "1.291.058",
+        "1.360.700",
+        "1.428.469",
+        "60.400",
+        "46.000"
+      ],
+      [
+        "Establecimiento C – categoría 5",
+        "1.343.275",
+        "1.415.733",
+        "1.486.243",
+        "62.800",
+        "47.900"
+      ],
+      [
+        "Establecimiento C – categoría 6",
+        "1.444.574",
+        "1.522.496",
+        "1.598.323",
+        "67.500",
+        "51.500"
+      ],
+      [
+        "Establecimiento B – categoría 1",
+        "1.121.490",
+        "1.181.985",
+        "1.240.853",
+        "52.500",
+        "40.000"
+      ],
+      [
+        "Establecimiento B – categoría 2",
+        "1.190.851",
+        "1.255.087",
+        "1.317.596",
+        "55.700",
+        "42.500"
+      ],
+      [
+        "Establecimiento B – categoría 3",
+        "1.275.083",
+        "1.343.663",
+        "1.410.793",
+        "59.600",
+        "45.500"
+      ],
+      [
+        "Establecimiento B – categoría 4",
+        "1.315.429",
+        "1.386.386",
+        "1.455.434",
+        "61.500",
+        "46.900"
+      ],
+      [
+        "Establecimiento B – categoría 5",
+        "1.373.395",
+        "1.447.478",
+        "1.519.569",
+        "64.200",
+        "49.000"
+      ],
+      [
+        "Establecimiento B – categoría 6",
+        "1.495.891",
+        "1.576.582",
+        "1.655.103",
+        "69.900",
+        "53.300"
+      ],
+      [
+        "Establecimiento B – categoría 7",
+        "1.661.835",
+        "1.751.477",
+        "1.838.709",
+        "77.700",
+        "59.300"
+      ],
+      [
+        "Establecimiento A – categoría 1",
+        "1.160.584",
+        "1.223.187",
+        "1.284.107",
+        "54.300",
+        "41.400"
+      ],
+      [
+        "Establecimiento A – categoría 2",
+        "1.232.637",
+        "1.299.127",
+        "1.363.829",
+        "57.600",
+        "44.000"
+      ],
+      [
+        "Establecimiento A – categoría 3",
+        "1.318.914",
+        "1.390.059",
+        "1.459.290",
+        "61.700",
+        "47.000"
+      ],
+      [
+        "Establecimiento A – categoría 4",
+        "1.387.244",
+        "1.462.074",
+        "1.534.892",
+        "64.900",
+        "49.500"
+      ],
+      [
+        "Establecimiento A – categoría 5",
+        "1.465.457",
+        "1.544.506",
+        "1.621.429",
+        "68.500",
+        "52.300"
+      ],
+      [
+        "Establecimiento A – categoría 6",
+        "1.544.821",
+        "1.628.151",
+        "1.709.240",
+        "72.200",
+        "55.100"
+      ],
+      [
+        "Establecimiento A – categoría 7",
+        "1.988.804",
+        "2.090.083",
+        "2.200.477",
+        "93.000",
+        "70.900"
+      ],
+      [
+        "Establecimiento Especial – categoría 1",
+        "1.303.694",
+        "1.374.017",
+        "1.442.449",
+        "61.000",
+        "46.500"
+      ],
+      [
+        "Establecimiento Especial – categoría 2",
+        "1.384.170",
+        "1.458.834",
+        "1.531.490",
+        "64.700",
+        "49.400"
+      ],
+      [
+        "Establecimiento Especial – categoría 3",
+        "1.450.135",
+        "1.528.358",
+        "1.604.476",
+        "67.800",
+        "51.700"
+      ],
+      [
+        "Establecimiento Especial – categoría 4",
+        "1.539.028",
+        "1.622.046",
+        "1.702.831",
+        "72.000",
+        "54.900"
+      ],
+      [
+        "Establecimiento Especial – categoría 5",
+        "1.602.493",
+        "1.688.934",
+        "1.773.050",
+        "74.900",
+        "57.100"
+      ],
+      [
+        "Establecimiento Especial – categoría 6",
+        "1.647.261",
+        "1.736.117",
+        "1.822.583",
+        "77.000",
+        "58.700"
+      ],
+      [
+        "Establecimiento Especial – categoría 7",
+        "2.128.722",
+        "2.243.548",
+        "2.355.287",
+        "99.500",
+        "75.900"
+      ]
+    ],
+    "aclaraciones": "Básicos mensuales del CCT 389/04. La categoría 7 solo existe en establecimientos B, A y Especial. Las gratificaciones extraordinarias I y II son no remunerativas, sin incidencia en los adicionales, y se pagan de diciembre a marzo. Retroactivos: la gratificación I se paga además por el mismo importe con diciembre y enero; la de noviembre de la gratificación II se paga 50% con el sueldo de febrero y 50% con el de marzo de 2027. Las sumas pueden absorber lo dado a cuenta entre el 1/6/2026 y el 30/5/2027. Adicionales del convenio sobre el básico: antigüedad, alimentación (10%, 5% o nada según la comida que dé el empleador), asistencia perfecta 10%, complemento de servicio 12% y plus por zona 15% (zona norte y CABA)."
+  },
+  "novedades": [
+    {
+      "h": "Acuerdo del 16 de diciembre de 2026"
+    },
+    {
+      "p": "UTHGRA y FEHGRA firmaron el 16 de diciembre de 2026 el segundo tramo de la paritaria 2026/2027 del CCT 389/04 y lo presentaron para homologar el 18 de diciembre. Los básicos suben desde octubre 2026 (categoría 1 en establecimiento D: de $ 990.555 a $ 1.070.106), otra vez en enero 2027 ($ 1.127.829) y en abril 2027 ($ 1.183.999)."
+    },
+    {
+      "p": "De diciembre a marzo se suman dos gratificaciones extraordinarias no remunerativas por categoría y establecimiento, con retroactivos: la gratificación I se paga doble en diciembre y enero, y la gratificación II correspondiente a noviembre se paga en dos cuotas con los sueldos de febrero y marzo de 2027."
+    },
+    {
+      "h": "Tramo anterior: junio – septiembre 2026"
+    },
+    {
+      "p": "Acta del 24/7/2026: básicos de junio a septiembre (categoría 1 D $ 990.555) y sumas no remunerativas de julio a septiembre."
+    }
   ],
-  "aclaraciones": "Escala nacional FEHGRA (rige en todo el país salvo Tucumán), Anexo I del acuerdo del 24/7/2026. El básico es el mismo de junio a septiembre. La suma no remunerativa es una gratificación extraordinaria por única vez (art. 6 de la Ley 24.241), en tres cuotas con los sueldos de julio, agosto y septiembre, sin aportes, contribuciones ni retenciones y sin incidencia en adicionales; en el recibo va como «Acuerdo 2026 Primera Cuota – suma no remunerativa» (y Segunda y Tercera). Desde el 1/10/2026 el acta fija como base los básicos de septiembre más un 8,03%; si al 15/10/2026 no había un acuerdo nuevo, esos valores se aplican como básicos desde el 1/10/2026. Hasta hoy UTHGRA no publicó la planilla de octubre en adelante: revisá si hay un acuerdo posterior. Contribución solidaria: 2% mensual de junio 2026 a junio 2027 (a los afiliados se la absorbe la cuota sindical).",
-  "doc": "https://www.uthgra.org.ar/wp-content/uploads/2026/07/Acuerdo_Salarial_primer_tramo_2026_2027.pdf"
- },
- "novedades": [],
- "calculo": [],
- "nr": [],
- "recibo": [],
- "preguntas": [],
- "historial": [
-  {
-   "periodo": "julio a septiembre 2026",
-   "fecha": "2026-07-24",
-   "nota": null,
-   "aumento_pct": null
-  }
- ],
- "buscar_portal": "gastronomicos uthgra escala salarial",
- "actualizado": "2026-11-25",
- "oficial": [
-  "https://www.uthgra.org.ar/institucional/accion-gremial/escalas/"
- ],
- "buscar_doc": [
-  "acuerdo",
-  "escala",
-  "salari"
- ],
- "fuente": "Acuerdo salarial UTHGRA – FEHGRA del 24/7/2026, Anexo I (CCT 389/04)."
+  "calculo": [],
+  "nr": [],
+  "recibo": [],
+  "preguntas": [],
+  "historial": [
+    {
+      "periodo": "Junio a septiembre 2026",
+      "fecha": "2026-07-24",
+      "nota": null
+    },
+    {
+      "periodo": "Octubre 2026 a mayo 2027",
+      "fecha": "2026-12-23",
+      "nota": null
+    }
+  ],
+  "buscar_portal": "gastronomicos uthgra escala salarial",
+  "actualizado": "2026-12-23",
+  "oficial": [
+    "https://www.uthgra.org.ar/institucional/accion-gremial/escalas/"
+  ],
+  "buscar_doc": [
+    "acuerdo",
+    "escala",
+    "salari"
+  ],
+  "fuente": "Acuerdo UTHGRA – FEHGRA CCT 389/04 del 16/12/2026. Básicos del establecimiento D coinciden en Ignacio Online y Calcular Sueldo; establecimientos C, B, A y Especial y gratificaciones: Calcular Sueldo (22/12/2026); gratificaciones de categoría 1 D confirmadas por Ignacio Online."
 }

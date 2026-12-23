@@ -36,6 +36,7 @@ def avisar(notas, sitio, destino, conv_ok=(), conv_rev=(), alertas=(), observaci
                      f"<div style='font:bold 17px Georgia,serif;color:#13271F;margin:4px 0'>{escape(c['nombre'])}: {escape(c['periodo'])}</div>"
                      + (f"<div style='font:13px sans-serif;color:#8C1D18'>Motivo: {escape(c['motivo'])}</div>" if rev else "")
                      + f"<div style='margin-top:8px'><a href='{sitio}escala-{c['slug']}.html?admin=1' style='background:#A8844F;color:#fff;padding:7px 12px;text-decoration:none;font:bold 13px sans-serif;border-radius:3px'>Ver convenio</a></div></td></tr>")
+    alertas = [a for a in alertas if isinstance(a, dict) and a.get("que")]  # un aviso mal armado no puede tirar la vuelta (23/12)
     for a in alertas:
         filas.insert(0, f"<tr><td style='padding:12px 0;border-bottom:1px solid #ddd'>"
                      f"<div style='font:bold 12px sans-serif;color:#8C1D18;text-transform:uppercase'>🚨 {escape(a['que'])}</div>"
