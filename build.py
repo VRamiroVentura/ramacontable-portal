@@ -2846,7 +2846,15 @@ def pagina_paritaria(c, mes, notas):
     nombre_mes = MESES[int(mes[5:]) - 1]
     ym = (int(mes[:4]), int(mes[5:]))
     cubre = bool(periodo) and _escala_ok(esc) and _ini_escala(esc) <= ym <= _fin_escala(esc)
-    hist = sorted(c.get("historial") or [], key=lambda h: str(h.get("fecha", "")), reverse=True)
+    _anio_min = datetime.date.today().year - 1  # «Enero a marzo 2021» que dejó la fábrica en Comercio: fuera; y sin períodos repetidos
+    hist, _vistos = [], set()
+    for h in sorted(c.get("historial") or [], key=lambda h: str(h.get("fecha", "")), reverse=True):
+        anios = [int(a) for a in re.findall(r"20\d\d", str(h.get("periodo") or ""))]
+        clave = str(h.get("periodo") or "").lower().strip()
+        if (anios and max(anios) < _anio_min) or clave in _vistos:
+            continue
+        _vistos.add(clave)
+        hist.append(h)
     if cubre:
         estado = f"La escala vigente para {mes_txt} es la de <b>{e(periodo)}</b>."
     elif periodo:
@@ -3032,8 +3040,12 @@ def pagina_que_cambia(mes, notas):
         if not t:
             continue
         valor, texto, estado = valor_de_mes(t, mes)
+        nombre = t["titulo"]
+        if pref in TRANSFORMA_MES:  # PUAM: es el 80% de la mínima (antes salía con el título y el monto de la jubilación)
+            valor = TRANSFORMA_MES[pref](valor) if valor else valor
+            nombre = "PUAM (80% de la jubilación mínima)"
         if valor:
-            items.append(f'<li><b>{e(t["titulo"])}:</b> {e(valor)}{" (cálculo anticipado)" if estado == "anticipado" and "anticipado" not in valor else ""}. '
+            items.append(f'<li><b>{e(nombre)}:</b> {e(valor)}{" (cálculo anticipado)" if estado == "anticipado" and "anticipado" not in valor else ""}. '
                          f'<a href="{pref}-{MESES[m - 1]}-{y}.html">Ver detalle</a></li>')
     if m in (6, 12):
         vto = datetime.date(y, 6, 30) if m == 6 else datetime.date(y, 12, 18)
