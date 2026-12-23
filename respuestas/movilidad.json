@@ -1,0 +1,9 @@
+{
+  "nota": "Porcentaje de movilidad que anunció ANSES, por mes del IPC que se usa. Gana sobre el índice FACPCE para los cálculos anticipados. Cargar solo con 2 fuentes.",
+  "ipc": {
+    "2026-11": 1.52
+  },
+  "fuentes": {
+    "2026-11": "Movilidad enero 2027: 1,52% (iProfesional 472292, A24, Econoblog, Río Negro, diciembre 2026)"
+  }
+}

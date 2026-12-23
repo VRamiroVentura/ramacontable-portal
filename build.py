@@ -396,7 +396,11 @@ def cargar_convenios():
                 corta = mismo_fin and (len((loc.get("escala") or {}).get("tabla") or []) >= 2 * len((c.get("escala") or {}).get("tabla") or [])
                                        or str(loc.get("actualizado") or "") > str(c.get("actualizado") or "")[:10])  # mismo período: gana la cargada más nueva
                 if _escala_ok(loc.get("escala")) and (not creible or futura or corta or _fin_escala(loc["escala"]) > _fin_escala(c.get("escala"))):
-                    c = dict(c, escala=loc["escala"], historial=c.get("historial") or loc.get("historial") or [],
+                    repo_nuevo = str(loc.get("actualizado") or "") > str(c.get("actualizado") or "")[:10]
+                    if repo_nuevo and loc.get("novedades"):  # UOCRA 23/12: tabla dic–feb del repo con el «Qué cambió» de sep–nov de la base
+                        c = dict(c, novedades=loc["novedades"], _textos_repo=True,
+                                 **{k: loc.get(k) or [] for k in ("calculo", "nr", "recibo", "preguntas")})
+                    c = dict(c, escala=loc["escala"], historial=(loc.get("historial") if repo_nuevo else None) or c.get("historial") or loc.get("historial") or [],
                              actualizado=loc.get("actualizado") or c.get("actualizado"), fuente=loc.get("fuente") or c.get("fuente"))
                 c = _textos_coherentes(c, loc)
                 locales[c["slug"]] = c
@@ -1326,11 +1330,18 @@ def _num(x):
 def _ipc_preciso():
     """{(año, mes): % mensual con 2 decimales} sacado del índice FACPCE (IPC nacional con 4 decimales).
     ANSES aplica la movilidad con 2 decimales (oct-26: 2,17%), mientras la serie del BCRA trae 1 (2,2%)."""
+    out = {}
     try:
         sr = json.load(open(os.path.join(RAIZ, "tablas", "indices-facpce.json"), encoding="utf-8"))["serie"]
-        return {(int(b["mes"][:4]), int(b["mes"][5:7])): round((b["indice"] / a["indice"] - 1) * 100, 2) for a, b in zip(sr, sr[1:])}
+        out = {(int(b["mes"][:4]), int(b["mes"][5:7])): round((b["indice"] / a["indice"] - 1) * 100, 2) for a, b in zip(sr, sr[1:])}
     except Exception:
-        return {}
+        pass
+    try:  # % de movilidad que ya anunció ANSES (2 decimales), por mes del IPC: gana sobre el índice FACPCE, que sale semanas después
+        for k, v in json.load(open(os.path.join(RAIZ, "respuestas", "movilidad.json"), encoding="utf-8")).get("ipc", {}).items():
+            out[(int(k[:4]), int(k[5:7]))] = float(v)
+    except Exception:
+        pass
+    return out
 
 
 def _ultimo_serie(clave):
@@ -1672,6 +1683,10 @@ def pagina_vencimientos_mes(mes, notas):
         PAGINAS_FINAS.add(ruta)  # sin fechas confirmadas: no se indexa todavía
         tabla = (f'<div class="vacio-caja"><b>Fechas de {mes_txt} en verificación</b>Se publican acá apenas las confirmen dos fuentes '
                  f'(los portales y ARCA suelen publicarlas hacia fin del mes anterior).</div>')
+        nv = [n for n in notas if "vencimiento" in (n.get("titulo", "") + n.get("slug", "")).lower()
+              and mes_txt in (n.get("titulo", "") + " " + n.get("slug", "")).lower() and str(y) in (n.get("titulo", "") + n.get("slug", ""))]
+        if nv:  # la fábrica ya publicó la nota del mes aunque la agenda todavía no tenga dos fuentes coincidentes
+            tabla += "<h2>Lo que ya se publicó</h2><ul>" + "".join(f'<li><a href="nota-{n["slug"]}.html">{e(n["titulo"])}</a></li>' for n in nv[:3]) + "</ul>"
         intro = ""
     fer_html = ("<h2>Feriados y días no laborables</h2><ul class='historial'>" + "".join(
         f'<li><b>{fecha_corta(x["fecha"])}</b> {e(x.get("nombre", ""))} <small>({e(x.get("tipo", ""))})</small></li>' for x in fer) + "</ul>") if fer else ""
@@ -2631,7 +2646,7 @@ def bloque_dato_mes(t, estado):
     partes = ""
     if estado == "vigente" and d.get("tabla"):
         partes += "<h2>Detalle vigente</h2>" + tabla_html(d["tabla"])
-    if estado == "historico":  # mes pasado: la explicación y la norma son las del valor de hoy, no las de ese mes
+    if estado in ("historico", "anticipado", "pendiente"):  # la explicación y la norma son las del valor de hoy, no las de ese mes
         return partes
     if d.get("explicacion"):
         partes += "<h2>Para entenderlo</h2><ul>" + "".join(f"<li>{e(x)}</li>" for x in d["explicacion"]) + "</ul>"
